@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGO-Scanner V2: Was ist besser geworden?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: eine Spalte wie ein Bauplan-Heft; Schritte als nummerierte Bauschritte, Diagramm als Bauanleitung */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --ink:#1d2330; --muted:#5a6475; --line:#d9dee7;
+  --red:#d01012; --yellow:#f5c400; --blue:#0b5cad; --green:#1f7a3a;
+  --red-soft:#fde7e7; --blue-soft:#e6f0fb; --yellow-soft:#fff6d1; --green-soft:#e4f4e9;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --paper:#1b2029; --ink:#e9edf3; --muted:#a3adbd; --line:#2e3542;
+  --red:#ff5a5c; --yellow:#ffd84d; --blue:#5aa7ff; --green:#4cc678;
+  --red-soft:#3a1d20; --blue-soft:#17283d; --yellow-soft:#3a3315; --green-soft:#17301f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --paper:#1b2029; --ink:#e9edf3; --muted:#a3adbd; --line:#2e3542;
+  --red:#ff5a5c; --yellow:#ffd84d; --blue:#5aa7ff; --green:#4cc678;
+  --red-soft:#3a1d20; --blue-soft:#17283d; --yellow-soft:#3a3315; --green-soft:#17301f; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.4rem;font-weight:800}
+h2{font-size:1.7rem;font-weight:800;display:flex;align-items:center;gap:12px}
+h3{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.lead{color:var(--muted);font-size:1.1rem;max-width:62ch}
+.part-tag{font-family:var(--display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--yellow);color:#1d2330;padding:2px 10px;border-radius:6px}
+section{display:flex;flex-direction:column;gap:18px}
+.studs{display:inline-grid;grid-template-columns:repeat(4,10px);gap:4px;padding:6px;border-radius:4px;background:var(--red)}
+.studs i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.idea{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.diagram{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+.diagram text{font-family:var(--body);fill:var(--ink)}
+.diagram .small{font-size:12px;fill:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);font-family:var(--display);font-weight:800;font-size:1.1rem;
+  width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue)}
+.steps b{display:block}
+.steps span{color:var(--muted)}
+.studdemo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.studdemo .idea svg{width:100%;max-width:220px;height:auto}
+.probs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.probs li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:grid;gap:4px}
+.probs b{font-family:var(--display);font-weight:600;font-size:1.05rem}
+.probs span{color:var(--muted)}
+.sev{justify-self:start;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 8px;border-radius:999px}
+.sev.big{background:var(--red-soft);color:var(--red)}
+.sev.mid{background:var(--yellow-soft);color:var(--ink)}
+.foot{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:480px){h1{font-size:1.9rem}}
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+thead th{color:var(--muted);font-size:.85rem}
+td.good{font-weight:700;color:var(--green)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+figcaption{color:var(--muted);font-size:.95rem}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.score .idea{gap:2px}
+.score strong{font-family:var(--display);font-size:2.2rem;line-height:1.1}
+.score .old strong{color:var(--red)}.score .new strong{color:var(--green)}
+.score span{color:var(--muted)}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <div class="studs" style="align-self:flex-start" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>LEGO-Scanner V2: Was ist besser geworden?</h1>
+    <p class="lead">Version 1 hat fast immer falsche Noppenzahlen gezeigt. Version 2 misst die Steine, statt zu raten, und du kannst jede Größe mit einem Tippen korrigieren. Beide Versionen gibt es weiter, damit du sie vergleichen kannst.</p>
+    <p><a href="../lego-plans-kamera.html">Version 1 öffnen</a> · <a href="../lego-plans-kamera-v2.html">Version 2 öffnen</a> · <a href="so-funktioniert-der-lego-scanner.html">Erklärung zu Version 1</a></p>
+  </header>
+
+  <section>
+    <h2><span class="part-tag">Teil 1</span> Der Vergleich</h2>
+    <div class="score">
+      <div class="idea old"><b>Version 1</b><strong>1 von 27</strong><span>Steinen mit richtiger Größe</span></div>
+      <div class="idea new"><b>Version 2</b><strong>26 von 27</strong><span>Steinen mit richtiger Größe</span></div>
+    </div>
+    <p>Gleiches Foto (<code>lego_test_2_oben.jpeg</code>), gleicher Scanbereich, ohne Korrektur von Hand. Es fehlt nur der weiße Stein auf dem weißen Tisch. Mit einem blauen Rahmen erkennt Version 2 auch ihn richtig als 2 × 10.</p>
+    <div class="compare">
+      <figure><img src="bilder-v2/v1-oben.jpg" width="900" height="1200" alt="Ergebnis von Version 1: fast alle Größen sind falsch oder nicht sicher"><figcaption><b>Version 1:</b> Rahmen oft schief, Größen falsch. Die Schilder sind hier nur zum Vergleich ergänzt, in der App stehen sie bloß in der Tabelle.</figcaption></figure>
+      <figure><img src="bilder-v2/v2-oben.jpg" width="900" height="1200" alt="Ergebnis von Version 2: 26 Steine mit richtiger Größe, 6 davon orange als unsicher markiert"><figcaption><b>Version 2:</b> Rahmen liegen eng an. Grün ist sicher, Orange mit Fragezeichen bitte prüfen.</figcaption></figure>
+    </div>
+    <div class="tablebox"><table>
+      <thead><tr><th>Foto</th><th>Version 1 richtig</th><th>Version 2 richtig</th><th>Was auffällt</th></tr></thead>
+      <tbody>
+        <tr><td><code>lego_test_2_oben</code><br>mit Scanbereich</td><td>1 von 27</td><td class="good">26 von 27</td><td>6 der 26 sind orange, obwohl sie stimmen. Keine falsche Größe ist grün.</td></tr>
+        <tr><td><code>lego_test_2_oben</code><br>ganzes Foto</td><td>0 von 27</td><td class="good">26 von 27</td><td>Version 1 findet ohne gelben Rahmen keinen Stein.</td></tr>
+        <tr><td><code>lego_test_2_quer</code><br>sehr schräg</td><td>4 von 27</td><td class="good">23 von 27</td><td>Zwei graue 4 × 4 werden als 2 × 4 gemessen und sind trotzdem grün.</td></tr>
+        <tr><td><code>kamera</code><br>unscharf, 640 × 480</td><td>0 von 7</td><td class="good">7 von 7</td><td>Alle sind orange, weil das Foto zu unscharf für „sicher“ ist. Ein achter, dunkler Stein ist nicht zu entziffern und zählt nicht mit.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="idea">
+      <h3>Wie ehrlich sind diese Zahlen?</h3>
+      <p>Version 2 wurde mit genau diesen Fotos entwickelt. Bei ganz neuen Fotos kann sie schlechter sein. Zur Kontrolle wurde das Hauptfoto verändert: Gedreht, verkleinert, abgedunkelt oder umgefärbt stimmten 24 bis 26 Größen. Nur mit der oberen Bildhälfte allein, wo die Steine am kleinsten sind, waren es 11 von 16, und drei falsche Größen waren grün.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 2</span> Was sich geändert hat</h2>
+    <div class="tablebox"><table>
+      <thead><tr><th></th><th>Version 1</th><th>Version 2</th></tr></thead>
+      <tbody>
+        <tr><td><b>Steine suchen</b></td><td>Im winzigen Bild mit 240 × 180 Punkten</td><td>Mit 960 × 720 Punkten, also 16-mal so vielen</td></tr>
+        <tr><td><b>Tischfarbe</b></td><td>Eine Farbe für den ganzen Tisch</td><td>Für jede kleine Tischfläche eigene Helligkeit, damit Schatten weniger stören</td></tr>
+        <tr><td><b>Rahmen</b></td><td>Oft gerade, obwohl der Stein schräg liegt</td><td>Dreht sich mit und liegt eng an</td></tr>
+        <tr><td><b>Größe</b></td><td>Verschiedene Gitter ausprobieren</td><td>Länge und Breite messen und durch den Noppenabstand teilen</td></tr>
+        <tr><td><b>Fester Grenzwert</b></td><td>Eine Noppe musste mindestens 13 Punkte breit sein. Kleine Steine konnten nie stimmen.</td><td>Der Abstand wird aus jedem Foto neu abgelesen</td></tr>
+        <tr><td><b>Mögliche Größen</b></td><td>Alles von 1 × 1 bis 6 × 10, auch 2 × 5</td><td>14 häufige LEGO-Größen von 1 × 1 bis 2 × 10 und 4 × 4</td></tr>
+        <tr><td><b>Korrigieren</b></td><td>Nur Rahmen löschen oder ergänzen</td><td>Stein antippen, Größe wählen, die anderen werden neu berechnet</td></tr>
+        <tr><td><b>Tabelle</b></td><td>1 × 4 und 2 × 2 landeten in einer Zeile. Zahlen konnten von anderen Fotos kommen.</td><td>Jede Größe hat ihre eigene Zeile. Es zählt nur Foto 1. Unsichere sind markiert.</td></tr>
+        <tr><td><b>Kamera</b></td><td>Keine Auflösung angefragt</td><td>Bittet um eine hohe Auflösung</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 3</span> So misst Version 2</h2>
+    <ol class="steps">
+      <li><div><b>Umriss finden</b><span>Alles, was anders aussieht als der Tisch, wird zu Flecken verbunden. Um jeden Fleck kommt der kleinste Rahmen, der passt.</span></div></li>
+      <li><div><b>Noppenabstand ablesen</b><span>Noppen sitzen auf jedem Stein gleich weit auseinander. Das Programm verschiebt das Bild eines Steins in Gedanken, bis die Noppen wieder auf Noppen liegen. Diese Strecke ist der Abstand.</span></div></li>
+      <li><div><b>Entfernung beachten</b><span>Steine weiter weg sehen kleiner aus. Deshalb darf der Abstand von einer Seite des Fotos zur anderen langsam wachsen.</span></div></li>
+      <li><div><b>Seitenwand abziehen</b><span>Bei hohen Steinen sieht man von schräg oben auch die Wand. Sie wird geschätzt und abgezogen, sonst wäre der Stein zu groß.</span></div></li>
+      <li><div><b>Teilen und vergleichen</b><span>Beispiel: Der Stein ist 44 Punkte lang, der Abstand ist 11. Also 44 ÷ 11 = 4 Noppen. Dann gewinnt die LEGO-Größe, die am besten passt.</span></div></li>
+      <li><div><b>Sicher oder nicht?</b><span>Passt die Größe nicht genau genug oder passt eine zweite fast genauso gut, wird der Stein orange.</span></div></li>
+      <li><div><b>Du hilfst mit</b><span>Tippe einen Stein an und wähle die Größe. Sie bleibt für dieses Foto gespeichert und hilft beim Messen der anderen. Über „Steine bitte prüfen“ gehst du alle orangen nacheinander durch.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 4</span> Wo es noch hakt</h2>
+    <ul class="probs">
+      <li><span class="sev big">Großes Problem</span><b>Steine, die sich berühren</b><span>Sie werden weiter als ein Teil erkannt. Lege sie mit Abstand hin.</span></li>
+      <li><span class="sev big">Großes Problem</span><b>Farben sind unverändert</b><span>Es gibt weiter nur 8 Farbnamen. Beige wird oft Gelb, Dunkelgrau wird Schwarz, Türkis wird Blau.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Grün heißt nicht immer richtig</b><span>Vor allem auf sehr schrägen Fotos kann eine falsche Größe grün sein. Tippe sie einfach an.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Weiß auf Weiß</b><span>Weiße Steine findet das Programm auf einem weißen Tisch nicht von allein. Zieh einen blauen Rahmen oder nimm einen farbigen Untergrund.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Am Bildrand abgeschnittene Steine</b><span>Was den Rand des Scanbereichs berührt, wird ausgelassen, weil die Größe nicht stimmen könnte.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Stein oder Platte, runde und schräge Teile</b><span>Die Höhe wird nicht angezeigt. Dachsteine, runde Teile und Fliesen kennt das Programm nicht.</span></li>
+    </ul>
+  </section>
+
+  <p class="foot">Stand: 29. Dezember 2026. Version 1: lego-plans-kamera.html, Version 2: lego-plans-kamera-v2.html. „Richtig“ heißt: Breite und Länge stimmen beide.</p>
+</div>
+</body>
+</html>

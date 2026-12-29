@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f2e9">
+<title>LEGO Plans – Teile-Scan V2</title>
+<style>
+:root{color-scheme:light;--ink:#242424;--muted:#6f706c;--paper:#f5f2e9;--card:#fffdf8;--red:#d83b32;--yellow:#ffd54a;--line:#e7e1d5;--green:#28d17c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}main{width:min(100%,760px)}header{display:flex;align-items:center;gap:14px;margin-bottom:24px}.logo{display:grid;place-items:center;width:48px;height:48px;background:var(--yellow);border-radius:15px;font-size:27px;box-shadow:0 4px 0 #e9bd35}h1{font-size:clamp(24px,5vw,34px);letter-spacing:-.04em;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,4vw,28px);box-shadow:0 14px 40px #342b160d}.stage{position:relative;overflow:hidden;aspect-ratio:4/3;background:#e9e5dc;border-radius:18px;display:grid;place-items:center}.stage video,.stage img,.stage canvas{position:absolute;width:100%;height:100%;object-fit:cover;display:none;transform:translate(var(--pan-x,0px),var(--pan-y,0px)) scale(var(--zoom,1))}.stage video{transform:translate(var(--pan-x,0px),var(--pan-y,0px)) scale(var(--zoom,1))}.stage:not(.camera-on) img{object-fit:contain}.stage.camera-on img{display:none}.stage #sidePhoto{display:none}.stage.side-view #photo,.stage.side-view canvas{display:none}.stage.side-view #sidePhoto{display:block}.stage.side-view{aspect-ratio:4/3}.stage canvas{pointer-events:none}.gallery-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 0}.gallery-nav[hidden]{display:none}.gallery-nav button{background:#eeeae1;padding:9px 13px}.gallery-nav span{font-size:13px;color:var(--muted);min-width:95px;text-align:center}.stage.zoomed{cursor:grab;touch-action:none}.stage.zoomed:active{cursor:grabbing}.zoom-control{display:none;align-items:center;gap:12px;margin:14px 3px 0;color:var(--muted);font-size:13px}.zoom-control.visible{display:flex}.zoom-control input{flex:1;accent-color:var(--red);min-width:100px}.zoom-control output{min-width:38px;text-align:right;font-weight:700;color:var(--ink)}.stage.selecting canvas,.stage.erasing canvas{pointer-events:auto;cursor:crosshair}.stage.live video,.stage.live img,.stage.live canvas{display:block}.placeholder{text-align:center;padding:24px;max-width:360px}.camera-icon{width:68px;height:68px;border-radius:22px;background:#fff9e7;display:grid;place-items:center;font-size:32px;margin:0 auto 14px}.placeholder h2{font-size:20px;margin:0 0 7px}.placeholder p{margin:0;color:var(--muted);line-height:1.5;font-size:14px}.stage.live .placeholder{display:none}.status{display:flex;align-items:center;gap:9px;margin:17px 2px 0;color:var(--muted);font-size:13px;min-height:20px}.dot{width:9px;height:9px;border-radius:50%;background:#aaa;flex:none}.live+.status .dot{background:#3aa76d;box-shadow:0 0 0 4px #3aa76d20}.controls{display:flex;gap:10px;margin-top:17px;flex-wrap:wrap}button{border:0;border-radius:12px;padding:13px 18px;font:600 15px inherit;cursor:pointer;transition:transform .12s,filter .12s}button:hover{filter:brightness(.97);transform:translateY(-1px)}button:focus-visible{outline:3px solid #2e70d1;outline-offset:3px}.primary{background:var(--red);color:white;flex:1}.secondary{background:#eeeae1;color:var(--ink);display:none}.secondary.always{display:inline-block}.active-view{box-shadow:inset 0 0 0 2px #3279d8;color:#205ba8}.area-btn{background:#ffe16a;color:#403300}.manual-btn{background:#3279d8;color:#fff}.eraser-btn{background:#ffe0e0;color:#8b1e1e}.eraser-btn.active{background:#c62828;color:#fff}.summary-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.summary-metrics>div{padding:18px;background:#f5f2e9;border-radius:14px}.summary-metrics strong,.summary-metrics span{display:block}.summary-metrics strong{font-size:28px}.summary-metrics span{color:var(--muted);font-size:13px;margin-top:4px}.inventory{margin-top:18px;padding:15px 16px;background:#f5f2e9;border-radius:14px}.inventory h2{font-size:15px;margin:0 0 10px}.inventory-list{display:block}.inventory-table{width:100%;border-collapse:collapse;background:#fffdf8;border-radius:12px;overflow:hidden;font-size:14px}.inventory-table th,.inventory-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}.inventory-table th:last-child,.inventory-table td:last-child{text-align:right}.inventory-table tr:last-child td{border-bottom:0}.inventory-table th{color:var(--muted);font-size:12px;font-weight:650}.inventory-empty{font-size:13px;color:var(--muted)}.inventory-empty{font-size:13px;color:var(--muted)}.legend{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:14px 3px 0}.legend i{display:inline-block;width:15px;height:10px;border:2px solid var(--green);border-radius:3px}.tip{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 3px 0}.error{color:#b42318}.unsure{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:7px;background:#ffe3c2;color:#8a3b00;font-size:12px;font-weight:650;white-space:nowrap}.review-btn{width:100%;margin-bottom:12px;background:#ffe3c2;color:#8a3b00}.picker{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:20px;background:var(--card);color:var(--ink)}.picker::backdrop{background:#0008}.picker h2{margin:0 0 12px;font-size:20px}.picker canvas{display:block;margin:0 auto;max-width:100%;border-radius:10px}.picker p{margin:12px 0;font-size:14px;line-height:1.45}.picker-sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.picker-sizes button{min-height:46px;padding:8px 4px;background:#eeeae1;color:var(--ink)}.picker-sizes button[aria-pressed=true]{background:#ffd54a;box-shadow:inset 0 0 0 2px #8a6a00}.picker-actions{display:flex;gap:8px;margin-top:14px}.picker-actions button{flex:1;background:#eeeae1;color:var(--ink)}.picker-actions #pickerRemove{background:#ffe0e0;color:#8b1e1e}
+</style></head><body><main>
+<header><div class="logo" aria-hidden="true">🧱</div><div><h1>LEGO Plans</h1><p>Deine Teile. Neue Bauideen. · Version 2</p></div></header>
+<section class="card" aria-label="LEGO-Fotoscan"><div class="stage" id="stage"><video id="camera" autoplay playsinline muted></video><img id="photo" alt="Draufsicht deiner LEGO-Teile"><img id="sidePhoto" alt="Seitenansicht deiner LEGO-Teile"><canvas id="overlay" aria-hidden="true"></canvas><div class="placeholder"><div class="camera-icon" aria-hidden="true">📷</div><h2>Kamera starten oder Foto wählen</h2><p>Lege die Steine mit etwas Abstand auf einen einfarbigen Hintergrund. Nimm direkt ein Foto auf oder wähle ein vorhandenes Bild.</p></div></div><input id="photoInput" type="file" accept="image/*" capture="environment" hidden><input id="sidePhotoInput" type="file" accept="image/*" capture="environment" hidden><input id="morePhotoInput" type="file" accept="image/*" multiple hidden>
+<div class="gallery-nav" id="galleryNav" hidden><button type="button" id="galleryPrev" aria-label="Vorheriges Foto">&#8592;</button><span id="galleryCount">Foto 1 von 1</span><button type="button" id="galleryNext" aria-label="Nächstes Foto">&#8594;</button><button type="button" id="addMorePhotos">Weitere Fotos</button></div><div class="zoom-control" id="zoomControl"><label for="zoom">Zoom</label><input id="zoom" type="range" min="0.5" max="3" step="0.1" value="1"><output id="zoomValue" for="zoom">1,0×</output></div><div class="zoom-control" id="contrastControl"><label for="contrast">Kontrast</label><input id="contrast" type="range" min="70" max="170" step="5" value="100"><output id="contrastValue" for="contrast">100%</output></div><div class="status" aria-live="polite"><span class="dot"></span><span id="status">Noch kein Foto ausgewählt.</span></div><div class="controls"><button class="primary" id="start">Kamera öffnen</button><button class="secondary always" id="choosePhoto">Foto 1 – von oben auswählen</button><button class="secondary always" id="chooseSidePhoto">Foto 2 – quer auswählen</button><button class="secondary" id="topView">Draufsicht</button><button class="secondary" id="sideView">Seitenansicht</button><button class="secondary area-btn" id="mark">Bereich markieren</button><button class="secondary" id="capturePhoto">Foto aufnehmen</button><button class="secondary manual-btn" id="manual">Teile einzeln erfassen</button><button class="secondary eraser-btn" id="eraser" aria-pressed="false">Radierer</button><button class="secondary" id="undo">Letztes Teil zurück</button><button class="secondary" id="resetParts">Liste leeren</button><button class="secondary always" id="openSummary">Bestandsübersicht</button></div><section class="inventory" aria-live="polite"><h2>Teile nach geschätzter Farbe</h2><div class="inventory-list" id="inventoryList"><span class="inventory-empty">Noch kein Scanbereich ausgewählt.</span></div></section><div class="legend"><i></i> Gelb: Scanbereich · Grün: Größe erkannt · Orange: bitte prüfen · Blau: manuell hinzugefügt</div>
+<p class="tip">Das Foto wird direkt auf deinem Gerät ausgewertet. Die Größe steht an jedem Stein. Orange Steine sind unsicher: Tippe sie an und wähle die richtige Größe, dann rechnet die App auch die anderen neu. Am besten fotografierst du senkrecht von oben, nah dran, mit den Noppen nach oben und etwas Abstand zwischen den Steinen. Falsche Treffer entfernst du mit dem Radierer, fehlende Teile ergänzt du mit einem blauen Rahmen.</p></section><section class="card" id="summaryPage" hidden><h2>Dein LEGO-Bestand</h2><p class="tip">Zusammenfassung der erkannten Teile aus Foto 1 (Draufsicht).</p><div id="summaryTotals"></div><div class="inventory-list" id="summaryList"></div><div class="controls"><button class="primary" id="backToScanner">Zurück zum Scanner</button></div></section></main>
+<dialog class="picker" id="sizePicker" aria-labelledby="pickerTitle"><h2 id="pickerTitle">Welche Größe hat dieser Stein?</h2><canvas id="pickerPhoto" aria-hidden="true"></canvas><p id="pickerText"></p><div class="picker-sizes" id="pickerSizes"></div><div class="picker-actions"><button type="button" id="pickerRemove">Kein LEGO-Teil</button><button type="button" id="pickerCancel">Abbrechen</button></div></dialog>
+<script>
+const summaryPage=document.querySelector('#summaryPage'),summaryTotals=document.querySelector('#summaryTotals'),summaryList=document.querySelector('#summaryList'),openSummary=document.querySelector('#openSummary'),backToScanner=document.querySelector('#backToScanner'),scanCard=document.querySelector('#stage').closest('.card'),camera=document.querySelector('#camera'),photo=document.querySelector('#photo'),sidePhoto=document.querySelector('#sidePhoto'),morePhotoInput=document.querySelector('#morePhotoInput'),galleryNav=document.querySelector('#galleryNav'),galleryPrev=document.querySelector('#galleryPrev'),galleryNext=document.querySelector('#galleryNext'),galleryCount=document.querySelector('#galleryCount'),addMorePhotos=document.querySelector('#addMorePhotos'),sidePhotoInput=document.querySelector('#sidePhotoInput'),chooseSidePhoto=document.querySelector('#chooseSidePhoto'),topViewButton=document.querySelector('#topView'),sideViewButton=document.querySelector('#sideView'),choosePhoto=document.querySelector('#choosePhoto'),captureButton=document.querySelector('#capturePhoto'),photoInput=document.querySelector('#photoInput'),stage=document.querySelector('#stage'),canvas=document.querySelector('#overlay'),ctx=canvas.getContext('2d'),statusText=document.querySelector('#status'),start=document.querySelector('#start'),markButton=document.querySelector('#mark'),inventoryList=document.querySelector('#inventoryList'),manualButton=document.querySelector('#manual'),undoButton=document.querySelector('#undo'),resetPartsButton=document.querySelector('#resetParts'),eraserButton=document.querySelector('#eraser'),zoomInput=document.querySelector('#zoom'),zoomValue=document.querySelector('#zoomValue'),zoomControl=document.querySelector('#zoomControl'),contrastInput=document.querySelector('#contrast'),contrastValue=document.querySelector('#contrastValue'),contrastControl=document.querySelector('#contrastControl');
+let cameraStream=null,photoUrl=null,sidePhotoUrl=null,extraPhotoUrls=[],galleryIndex=0,viewStates={},scanTimer,selectedArea=null,selectingArea=false,manualMode=false,dragStart=null,dragCurrent=null,manualParts=[],autoBoxes=[],ignoredBoxes=[],eraserMode=false,scanFrozen=false,zoomLevel=1,contrastLevel=100,panX=0,panY=0,panStart=null,corrections=[],lastScale=null,contrastTimer;
+const W=240,H=180,STUD_W=960,STUD_H=720,sample=document.createElement('canvas'),studSample=document.createElement('canvas');sample.width=W;sample.height=H;studSample.width=STUD_W;studSample.height=STUD_H;const sctx=sample.getContext('2d',{willReadFrequently:true}),studCtx=studSample.getContext('2d',{willReadFrequently:true});
+function setSelecting(on){selectingArea=on;stage.classList.toggle('selecting',on);canvas.style.pointerEvents=(on||eraserMode)?'auto':'none';markButton.textContent=on?(manualMode?'Blauen Teilrahmen ziehen …':'Gelben Scanbereich ziehen …'):'Bereich markieren';}
+function getPoint(event){const r=stage.getBoundingClientRect(),rx=(event.clientX-r.left-panX)/r.width,ry=(event.clientY-r.top-panY)/r.height;const displayX=rx;return{x:Math.max(0,Math.min(W,Math.round(W/2+((displayX)*W-W/2)/zoomLevel))),y:Math.max(0,Math.min(H,Math.round(H/2+(ry*H-H/2)/zoomLevel)))}}
+function drawManualParts(){
+  ctx.clearRect(0,0,W,H);if(selectedArea)drawSelection(selectedArea,'#ffd54a');
+  const parts=[...autoBoxes,...manualParts],font=Math.min(9,10*W/(stage.clientWidth||W*3))/zoomLevel;
+  ctx.save();ctx.lineJoin='round';ctx.font=`700 ${font}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const part of parts){
+    ctx.beginPath();part.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+    ctx.lineWidth=1.4/zoomLevel;ctx.strokeStyle=!part.studs?.sure?'#ff8a00':manualParts.includes(part)?'#1688ff':'#28d17c';ctx.stroke();
+  }
+  // Uncertain sizes first; a label without free space shows up after zooming in.
+  const labels=[];
+  for(const part of parts.filter(p=>p.studs).sort((a,b)=>a.studs.sure-b.studs.sure)){
+    const s=part.studs,text=`${s.rows}×${s.cols}${s.fixed?' ✓':s.sure?'':'?'}`,w=ctx.measureText(text).width+font*.5,h=font*1.25,x=Math.max(w/2,Math.min(W-w/2,part.x+part.w/2)),y=Math.max(h/2,part.y-h*.35);
+    if(labels.some(l=>Math.abs(l.x-x)<(l.w+w)/2&&Math.abs(l.y-y)<h))continue;labels.push({x,y,w});
+    ctx.fillStyle=s.sure?'#0b3d22':'#a34700';ctx.fillRect(x-w/2,y-h/2,w,h);ctx.fillStyle='#fff';ctx.fillText(text,x,y+font*.05);
+  }
+  ctx.restore();
+}
+function classifyColor(r,g,b){const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min,sat=max?delta/max:0;if(sat<.14)return max<88?'Schwarz':'Grau';let hue;if(max===r)hue=60*((g-b)/delta%6);else if(max===g)hue=60*((b-r)/delta+2);else hue=60*((r-g)/delta+4);if(hue<0)hue+=360;if(hue<16||hue>=345)return 'Rot';if(max<48)return 'Schwarz';if(hue>=40&&hue<=70&&sat>.32&&max>95)return 'Gelb';if(hue>=8&&hue<42&&sat>.22&&max<165)return 'Braun';if(hue>=18&&hue<=62&&sat<=.48&&max>92)return 'Beige';if(hue>=68&&hue<165)return 'Grün';if(hue>=165&&hue<265)return 'Blau';if(hue>=36&&hue<75)return sat>.30?'Gelb':'Beige';if(max<92)return 'Schwarz';return 'Grau'}
+// The table only uses what was measured in photo 1.
+function topViewParts(){const v=viewStates[0];return galleryIndex===0?[...autoBoxes,...manualParts]:[...(v?.autoBoxes||[]),...(v?.manualParts||[])]}
+function openChecks(){return topViewParts().filter(p=>!p.studs?.sure)}
+function groupedParts(){
+  const groups=new Map(),order=['Rot','Grün','Beige','Gelb','Blau','Grau','Braun','Schwarz'];
+  for(const{color,studs}of topViewParts()){const key=`${color}|${studs.rows}x${studs.cols}|${studs.sure}`,group=groups.get(key);if(group)group.count++;else groups.set(key,{color,...studs,studs:studs.count,count:1})}
+  return[...groups.values()].sort((a,b)=>order.indexOf(a.color)-order.indexOf(b.color)||a.studs-b.studs||a.rows-b.rows||b.sure-a.sure);
+}
+function inventoryTable(entries){return entries.length?`<table class="inventory-table"><thead><tr><th>Farbe</th><th>Noppen (Breite × Länge)</th><th>Anzahl</th></tr></thead><tbody>${entries.map(item=>`<tr><td>${item.color}</td><td>${item.rows} × ${item.cols}${item.sure?'':' <span class="unsure">bitte prüfen</span>'}</td><td>${item.count}</td></tr>`).join('')}</tbody></table>`:'<span class="inventory-empty">Noch keine Teile erkannt. Wähle zuerst ein Foto aus.</span>'}
+function updateManualInventory(){const total=topViewParts().length,open=openChecks().length;inventoryList.innerHTML=(open?`<button type="button" class="review-btn" id="reviewParts">${open===1?'1 Stein':open+' Steine'} bitte prüfen</button>`:'')+inventoryTable(groupedParts())+(total?`<p>Erkannte Teile insgesamt: <strong>${total}</strong></p>`:'')}
+function updateSummary(){const parts=topViewParts(),studTotal=parts.reduce((n,p)=>n+p.studs.count,0),open=openChecks().length;summaryTotals.innerHTML=`<div class="summary-metrics"><div><strong>${parts.length}</strong><span>Teile insgesamt</span></div><div><strong>${studTotal}</strong><span>Noppen insgesamt${open?` (${open===1?'1 Stein':open+' Steine'} noch ungeprüft)`:''}</span></div></div>`;summaryList.innerHTML=inventoryTable(groupedParts())}
+openSummary.addEventListener('click',()=>{updateSummary();scanCard.hidden=true;summaryPage.hidden=false;window.scrollTo(0,0)});backToScanner.addEventListener('click',()=>{summaryPage.hidden=true;scanCard.hidden=false;window.scrollTo(0,0)});function validateManualArea(area){
+  if(selectedArea){const inside=area.x>=selectedArea.x&&area.y>=selectedArea.y&&area.x+area.w<=selectedArea.x+selectedArea.w&&area.y+area.h<=selectedArea.y+selectedArea.h;if(!inside)return{ok:false,reason:'Diese Markierung liegt außerhalb des gelben Scanbereichs.'}}
+  drawPhotoSample();
+  // First by colour, then by outlines.
+  for(const edges of[false,true]){const part=findParts(area,selectedArea,{manual:true,edges}).sort((a,b)=>b.pixels-a.pixels)[0];if(part&&part.pixels>area.w*area.h*PX*PX*.12)return{ok:true,part}}
+  return{ok:false,reason:'Kein Teil im Rahmen erkannt. Ziehe den blauen Rahmen enger um einen Stein.'};
+}
+function drawSelection(area,color='#ffd54a'){if(!area)return;ctx.save();ctx.lineWidth=2/zoomLevel;ctx.setLineDash([5,3]);ctx.strokeStyle=color;ctx.fillStyle='rgba(255,213,74,.12)';ctx.fillRect(area.x,area.y,area.w,area.h);ctx.strokeRect(area.x+.5,area.y+.5,area.w,area.h);ctx.restore()}
+function showPhoto(file){if(!file)return;if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;camera.srcObject=null}stage.classList.remove('camera-on');captureButton.style.display='none';start.style.display='inline-block';start.textContent='Zurück';if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(file);photo.onload=()=>{stage.classList.remove('side-view');if(sidePhotoUrl)URL.revokeObjectURL(sidePhotoUrl);for(const url of extraPhotoUrls)URL.revokeObjectURL(url);sidePhotoUrl=null;extraPhotoUrls=[];galleryIndex=0;viewStates={};sidePhoto.removeAttribute('src');chooseSidePhoto.style.display='inline-block';topViewButton.style.display='none';sideViewButton.style.display='none';galleryNav.hidden=true;stage.classList.add('live');canvas.width=W*4;canvas.height=H*4;ctx.setTransform(4,0,0,4,0,0);zoomLevel=Number(zoomInput.value);contrastLevel=Number(contrastInput.value);stage.style.setProperty('--zoom',zoomLevel);panX=0;panY=0;stage.style.setProperty('--pan-x','0px');stage.style.setProperty('--pan-y','0px');photo.style.filter=`contrast(${contrastLevel}%)`;zoomControl.classList.add('visible');contrastControl.classList.add('visible');markButton.style.display='inline-block';manualButton.style.display='inline-block';eraserButton.style.display='inline-block';undoButton.style.display='inline-block';resetPartsButton.style.display='inline-block';selectedArea=selectedArea||{x:2,y:2,w:W-4,h:H-4};manualParts=[];ignoredBoxes=[];corrections=[];manualMode=false;scanFrozen=true;scanFrame()};photo.onerror=()=>{statusText.textContent='Dieses Bild konnte nicht geöffnet werden.';statusText.classList.add('error')};photo.src=photoUrl;statusText.classList.remove('error');statusText.textContent='Foto wird geladen …'}
+function activeScanImage(){return galleryIndex===0?photo:sidePhoto}function drawPhotoSample(){const source=activeScanImage(),vw=source.naturalWidth,vh=source.naturalHeight;if(!vw||!vh)return;const scale=Math.min(W/vw,H/vh),dw=vw*scale,dh=vh*scale,dx=(W-dw)/2,dy=(H-dh)/2;const sw=STUD_W/W,sh=STUD_H/H;sctx.clearRect(0,0,W,H);sctx.fillStyle='#e9e5dc';sctx.fillRect(0,0,W,H);studCtx.clearRect(0,0,STUD_W,STUD_H);studCtx.fillStyle='#e9e5dc';studCtx.fillRect(0,0,STUD_W,STUD_H);sctx.filter=`contrast(${contrastLevel}%)`;sctx.drawImage(source,0,0,vw,vh,dx,dy,dw,dh);studCtx.filter=`contrast(${contrastLevel}%)`;studCtx.drawImage(source,0,0,vw,vh,dx*sw,dy*sh,dw*sw,dh*sh);sctx.filter='none';studCtx.filter='none'}
+// --- Finding parts -------------------------------------------------------
+// Overlay coordinates are W x H; all measuring happens in the sharper STUD_W x STUD_H frame.
+const PX=STUD_W/W;
+const SIZES=[[1,1],[1,2],[1,3],[1,4],[1,6],[1,8],[1,10],[2,2],[2,3],[2,4],[2,6],[2,8],[2,10],[4,4]];
+function photoPlacement(){const source=activeScanImage(),scale=Math.min(STUD_W/source.naturalWidth,STUD_H/source.naturalHeight);return{source,scale,dx:(STUD_W-source.naturalWidth*scale)/2,dy:(STUD_H-source.naturalHeight*scale)/2}}
+function median(values){values.sort((a,b)=>a-b);return values[values.length>>1]}
+function scanBounds(area){
+  const place=photoPlacement(),a=area||{x:0,y:0,w:W,h:H};
+  return{x0:Math.ceil(Math.max(a.x*PX,place.dx+2)),y0:Math.ceil(Math.max(a.y*PX,place.dy+2)),x1:Math.floor(Math.min((a.x+a.w)*PX,STUD_W-place.dx-2)),y1:Math.floor(Math.min((a.y+a.h)*PX,STUD_H-place.dy-2))};
+}
+// Table colour per 40 px tile, so soft shadows on the table do not look like parts.
+function tableColors(data,b){
+  const bins=new Uint32Array(4096);
+  for(let y=b.y0;y<b.y1;y+=3)for(let x=b.x0;x<b.x1;x+=3){const i=(y*STUD_W+x)*4;bins[((data[i]>>4)<<8)|((data[i+1]>>4)<<4)|(data[i+2]>>4)]++}
+  let key=0;for(let k=1;k<bins.length;k++)if(bins[k]>bins[key])key=k;
+  const base=[(key>>8)*16+8,((key>>4)&15)*16+8,(key&15)*16+8],baseSum=base[0]+base[1]+base[2],tiles=new Map();
+  return(x,y)=>{
+    const tx=Math.floor(x/40),ty=Math.floor(y/40),id=ty*100+tx;let color=tiles.get(id);
+    if(!color){
+      const rs=[],gs=[],bs=[],cx=tx*40+20,cy=ty*40+20;
+      for(let j=Math.max(b.y0,cy-80);j<Math.min(b.y1,cy+80);j+=4)for(let i=Math.max(b.x0,cx-80);i<Math.min(b.x1,cx+80);i+=4){
+        const q=(j*STUD_W+i)*4,r=data[q],g=data[q+1],bl=data[q+2],sum=r+g+bl||1;
+        if(sum>baseSum*.3&&sum<baseSum*1.5&&Math.hypot(r/sum-base[0]/baseSum,g/sum-base[1]/baseSum,bl/sum-base[2]/baseSum)<.04){rs.push(r);gs.push(g);bs.push(bl)}
+      }
+      color=rs.length>150?[median(rs),median(gs),median(bs)]:base;tiles.set(id,color);
+    }
+    return color;
+  };
+}
+// Smallest rotated rectangle around a blob, given its left/right end in every row.
+function tightRect(points){
+  let best=null;
+  for(let deg=0;deg<90;deg++){
+    const c=Math.cos(deg*Math.PI/180),s=Math.sin(deg*Math.PI/180);let u0=Infinity,u1=-Infinity,v0=Infinity,v1=-Infinity;
+    for(const[x,y]of points){const u=x*c+y*s,v=y*c-x*s;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}
+    const w=u1-u0+1,h=v1-v0+1;if(!best||w*h<best.area)best={area:w*h,w,h,c,s,u:(u0+u1)/2,v:(v0+v1)/2};
+  }
+  const cx=best.u*best.c-best.v*best.s,cy=best.u*best.s+best.v*best.c;
+  return best.w>=best.h?{cx,cy,l:best.w,s:best.h,ux:best.c,uy:best.s}:{cx,cy,l:best.h,s:best.w,ux:-best.s,uy:best.c};
+}
+function partFromRect(rect,color){
+  const points=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>({x:(rect.cx+a*rect.l/2*rect.ux-b*rect.s/2*rect.uy)/PX,y:(rect.cy+a*rect.l/2*rect.uy+b*rect.s/2*rect.ux)/PX})),xs=points.map(p=>p.x),ys=points.map(p=>p.y),x=Math.min(...xs),y=Math.min(...ys);
+  return{x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y,color,points,rect,studs:null};
+}
+function findParts(area,tableArea,{manual=false,edges=false}={}){
+  const b=scanBounds(area),data=studCtx.getImageData(0,0,STUD_W,STUD_H).data,table=tableColors(data,scanBounds(tableArea)),mask=new Uint8Array(STUD_W*STUD_H),limit=.045,dark=.62,grow=.55,spread=3;
+  if(edges){
+    // Follow outlines and stud shadows instead of colour, e.g. for white parts on a white table.
+    const light=(x,y)=>{const i=(y*STUD_W+x)*4;return data[i]+data[i+1]+data[i+2]};
+    for(let y=b.y0+spread;y<b.y1-spread;y++)for(let x=b.x0+spread;x<b.x1-spread;x++)if(Math.hypot(light(x+1,y)-light(x-1,y),light(x,y+1)-light(x,y-1))>36)for(let j=-spread;j<=spread;j++)mask.fill(1,(y+j)*STUD_W+x-spread,(y+j)*STUD_W+x+spread+1);
+  }else for(let y=b.y0;y<b.y1;y++)for(let x=b.x0;x<b.x1;x++){
+      const i=(y*STUD_W+x)*4,t=table(x,y),sum=data[i]+data[i+1]+data[i+2]||1,ts=t[0]+t[1]+t[2];
+      const tint=Math.hypot(data[i]/sum-t[0]/ts,data[i+1]/sum-t[1]/ts,data[i+2]/sum-t[2]/ts);
+      // 1 = clearly not table, 3 = weak edge pixel that only counts next to a clear one.
+      if(sum<ts*dark||tint>limit)mask[y*STUD_W+x]=1;else if(tint>limit*grow)mask[y*STUD_W+x]=3;
+    }
+  const parts=[];
+  for(let p=0;p<mask.length;p++){
+    if(mask[p]!==1)continue;
+    const stack=[p],rows=new Map();let count=0,r=0,g=0,bl=0,touches=false;mask[p]=2;
+    while(stack.length){
+      const q=stack.pop(),x=q%STUD_W,y=(q/STUD_W)|0,i=q*4,row=rows.get(y);count++;r+=data[i];g+=data[i+1];bl+=data[i+2];
+      if(!row)rows.set(y,[x,x]);else{if(x<row[0])row[0]=x;if(x>row[1])row[1]=x}
+      if(x<=b.x0||x>=b.x1-1||y<=b.y0||y>=b.y1-1)touches=true;
+      for(const n of[q-1,q+1,q-STUD_W,q+STUD_W])if(mask[n]&1){mask[n]=2;stack.push(n)}
+    }
+    if(count<50||(touches&&!manual))continue;
+    const rect=tightRect([...rows].flatMap(([y,[x0,x1]])=>[[x0,y],[x1,y]])),fill=count/(rect.l*rect.s);
+    if(edges){rect.l-=2*spread;rect.s-=2*spread}
+    if(rect.s<6||rect.l/rect.s>14||(!manual&&fill<.7))continue;
+    const part=partFromRect(rect,classifyColor(r/count,g/count,bl/count));part.pixels=count;parts.push(part);
+  }
+  return parts;
+}
+// --- Measuring sizes -----------------------------------------------------
+// How well the stud pattern repeats along the long side, for every shift.
+const patchCanvas=document.createElement('canvas'),patchCtx=patchCanvas.getContext('2d',{willReadFrequently:true});
+function drawPatch(target,rect,zoom,margin=0){
+  const place=photoPlacement(),k=zoom*place.scale;target.setTransform(1,0,0,1,0,0);target.clearRect(0,0,target.canvas.width,target.canvas.height);target.imageSmoothingQuality='high';
+  const ox=(rect.l/2+margin)*zoom,oy=(rect.s/2+margin)*zoom,tx=(place.dx-rect.cx)*zoom,ty=(place.dy-rect.cy)*zoom;
+  target.setTransform(k*rect.ux,-k*rect.uy,k*rect.uy,k*rect.ux,ox+tx*rect.ux+ty*rect.uy,oy-tx*rect.uy+ty*rect.ux);target.drawImage(place.source,0,0);target.setTransform(1,0,0,1,0,0);
+}
+function studRhythm(rect){
+  const zoom=240/rect.l,w=240,h=Math.max(12,Math.round(rect.s*zoom));patchCanvas.width=w;patchCanvas.height=h;drawPatch(patchCtx,rect,zoom);
+  const d=patchCtx.getImageData(0,0,w,h).data,gray=new Float32Array(w*h),edge=new Float32Array(w*h),pad=Math.min(6,Math.floor(h/5));
+  for(let i=0;i<w*h;i++)gray[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];
+  for(let y=pad;y<h-pad;y++)for(let x=pad;x<w-pad;x++){const i=y*w+x;edge[i]=Math.min(40,Math.hypot(gray[i+1]-gray[i-1],gray[i+w]-gray[i-w]))}
+  const out=new Float32Array(171);
+  for(let lag=8;lag<=170;lag++){
+    let n=0,sa=0,sb=0,aa=0,bb=0,ab=0;
+    for(let y=pad;y<h-pad;y+=2)for(let x=pad;x<w-pad-lag;x++){const p=edge[y*w+x],q=edge[y*w+x+lag];n++;sa+=p;sb+=q;aa+=p*p;bb+=q*q;ab+=p*q}
+    const v=(aa-sa*sa/n)*(bb-sb*sb/n);out[lag]=v>0?(ab-sa*sb/n)/Math.sqrt(v):0;
+  }
+  return out;
+}
+// Studs look smaller further away, so their distance changes across the photo (tilt: top to bottom, turn: left to right).
+function pitchAt(rect,m){return m.pitch*Math.max(.2,1+m.tilt*(rect.cy/STUD_H-.5)+m.turn*(rect.cx-STUD_W/2)/STUD_H)}
+// Difference between a measured outline and a size, in studs. Tall parts show a side wall that points away from the spot below the camera.
+function sizeError(rect,p,m,rows,cols){
+  let best=Infinity;const dx=((rect.cx-STUD_W/2)/STUD_H-m.beside)*m.wall,dy=(rect.cy/STUD_H-m.below)*m.wall,wl=Math.abs(dx*rect.ux+dy*rect.uy),ws=Math.abs(dy*rect.ux-dx*rect.uy);
+  for(const height of[.4,1.2]){
+    const l=(rect.l-m.edge)/p-height*wl,s=(rect.s-m.edge)/p-height*ws;
+    best=Math.min(best,Math.abs(l-cols)+Math.abs(s-rows));
+    if(rows!==cols&&rect.l<rect.s*1.4)best=Math.min(best,Math.abs(l-rows)+Math.abs(s-cols));
+  }
+  return best;
+}
+function rhythmAt(part,p){const lag=p*240/part.rect.l,i=Math.floor(lag);return i<8||i>=170?0:part.rhythm[i]*(1-lag+i)+part.rhythm[i+1]*(lag-i)}
+function scaleScore(parts,m){
+  let score=-(Math.abs(m.tilt)+Math.abs(m.turn))*.3;
+  for(const part of parts){
+    const p=pitchAt(part.rect,m);let error=1.2;
+    if(part.fixed)error=Math.min(1.5,sizeError(part.rect,p,m,...part.fixed))*1.5;
+    else for(const[rows,cols]of SIZES){const e=sizeError(part.rect,p,m,rows,cols);if(e<error)error=e}
+    // A pattern that also fits at half the distance means the distance is twice too long.
+    score+=(rhythmAt(part,p)-Math.max(0,rhythmAt(part,p/2)))*1.2-error;
+  }
+  return score;
+}
+function fitScale(parts){
+  let best=null;const tops=[];
+  const views=[];
+  for(let lean=-.8;lean<=.81;lean+=.2)for(const wall of[0,.5,1])for(const spot of wall?[-.3,.1,.5,.9]:[0]){
+    views.push({tilt:lean,turn:0,wall,below:.5+spot,beside:0,edge:2});if(Math.abs(lean)>.1)views.push({tilt:0,turn:lean,wall,below:.5,beside:spot,edge:2});
+  }
+  for(let pitch=5;pitch<130;pitch*=1.035)for(const view of views){const m={pitch,...view};tops.push({m,score:scaleScore(parts,m)})}
+  tops.sort((a,b)=>b.score-a.score);
+  for(const start of tops.slice(0,6)){
+    let{m,score}=start;const step={pitch:m.pitch*.02,tilt:.1,turn:.1,wall:.2,below:.2,beside:.2,edge:1};
+    for(let round=0;round<5;round++){
+      for(let again=0;again<4;again++){let moved=false;for(const key in step)for(const sign of[-1,1]){const next={...m,[key]:m[key]+sign*step[key]};if(next.wall<0||next.wall>1.6||next.edge<0||next.edge>4||Math.abs(next.tilt)>1||Math.abs(next.turn)>1)continue;const s=scaleScore(parts,next);if(s>score){m=next;score=s;moved=true}}if(!moved)break}
+      for(const key in step)step[key]/=2;
+    }
+    if(!best||score>best.score)best={m,score};
+  }
+  return best.m;
+}
+function bestSizes(part,m){const p=pitchAt(part.rect,m);return SIZES.map(([rows,cols])=>({rows,cols,error:sizeError(part.rect,p,m,rows,cols)})).sort((a,b)=>a.error-b.error)}
+function measureParts(parts){
+  const list=parts.filter(p=>p.rect);if(!list.length)return;
+  for(const part of list){part.rhythm??=studRhythm(part.rect);const c=corrections.find(c=>samePlace(c,part));part.fixed=c?[c.rows,c.cols]:null}
+  const m=fitScale(list),rhythm=list.reduce((n,p)=>n+rhythmAt(p,pitchAt(p.rect,m)),0)/list.length,sharp=m.pitch/photoPlacement().scale,clear=sharp>=9&&(list.some(p=>p.fixed)||rhythm>.2);lastScale={...m,rhythm};
+  for(const part of list){
+    if(part.fixed){const[rows,cols]=part.fixed;part.studs={rows,cols,count:rows*cols,sure:true,fixed:true};continue}
+    const[a,b]=bestSizes(part,m);part.fit={error:a.error,margin:b.error-a.error,second:b.rows+'x'+b.cols};
+    part.studs={rows:a.rows,cols:a.cols,count:a.rows*a.cols,sure:clear&&a.error<.45&&b.error-a.error>.35,fixed:false};
+  }
+}
+function samePlace(a,b){return Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)<Math.max(3,Math.min(a.w,a.h,b.w,b.h)/2)}
+function scanFrame(){
+  if(!activeScanImage().naturalWidth||!selectedArea)return;drawPhotoSample();
+  autoBoxes=findParts(selectedArea,selectedArea).filter(box=>!ignoredBoxes.some(ignored=>samePlace(ignored,box)));
+  measureParts([...autoBoxes,...manualParts]);autoBoxes=autoBoxes.filter(box=>box.studs.fixed||box.fit.error<1.2);
+  drawManualParts();if(galleryIndex===0)updateManualInventory();
+  statusText.textContent=autoBoxes.length?scanMessage():'Keine möglichen Teile gefunden. Verschiebe den Rahmen oder verbessere die Beleuchtung.';
+}
+function scanMessage(){const open=openChecks().length;return`${topViewParts().length} Teile gefunden. ${open?`${open} bitte prüfen: Tippe auf die orangen Steine.`:'Stimmt eine Größe nicht? Tippe den Stein an.'}`}
+// --- Checking and correcting by tap --------------------------------------
+const picker=document.querySelector('#sizePicker'),pickerSizes=document.querySelector('#pickerSizes'),pickerPhoto=document.querySelector('#pickerPhoto'),pickerText=document.querySelector('#pickerText');
+let pickedPart=null,reviewing=false,tap=null;
+function partAt(p){
+  const hit=[...manualParts,...autoBoxes].find(part=>pointInPolygon(p,part.points));if(hit)return hit;
+  const near=[...manualParts,...autoBoxes].map(part=>({part,d:Math.hypot(part.x+part.w/2-p.x,part.y+part.h/2-p.y)})).sort((a,b)=>a.d-b.d)[0];
+  return near&&near.d<Math.max(8/zoomLevel,Math.max(near.part.w,near.part.h)/2+2)?near.part:null;
+}
+function openPicker(part){
+  pickedPart=part;const s=part.studs,zoom=Math.min(260/(part.rect.l+12),150/(part.rect.s+12));
+  pickerPhoto.width=Math.round((part.rect.l+12)*zoom);pickerPhoto.height=Math.round((part.rect.s+12)*zoom);drawPatch(pickerPhoto.getContext('2d'),part.rect,zoom,6);
+  pickerText.textContent=s.fixed?`Von dir festgelegt: ${s.rows}×${s.cols}`:s.sure?`Gemessen: ${s.rows}×${s.cols}. Stimmt das nicht, wähle die richtige Größe.`:`Unsicher, vermutlich ${s.rows}×${s.cols}. Tippe auf die richtige Größe.`;
+  pickerSizes.replaceChildren(...SIZES.map(([rows,cols])=>{const b=document.createElement('button'),current=rows===s.rows&&cols===s.cols;b.type='button';b.textContent=`${rows}×${cols}`;b.setAttribute('aria-pressed',String(current));b.addEventListener('click',()=>setPartSize(rows,cols));return b}));
+  if(!picker.open)picker.showModal();pickerSizes.querySelector('[aria-pressed=true]')?.focus();
+}
+function setPartSize(rows,cols){
+  const part=pickedPart,before=new Map([...autoBoxes,...manualParts].map(p=>[p,p.studs.rows+'x'+p.studs.cols]));
+  corrections=corrections.filter(c=>!samePlace(c,part));corrections.push({x:part.x,y:part.y,w:part.w,h:part.h,rows,cols});
+  measureParts([...autoBoxes,...manualParts]);
+  const changed=[...before].filter(([p,old])=>p!==part&&old!==p.studs.rows+'x'+p.studs.cols).length;
+  finishPick(`${part.color} ${rows}×${cols} gespeichert.${changed?` ${changed} weitere ${changed===1?'Größe':'Größen'} neu berechnet.`:''}`);
+}
+function removePicked(){
+  const part=pickedPart;corrections=corrections.filter(c=>!samePlace(c,part));
+  if(manualParts.includes(part))manualParts=manualParts.filter(p=>p!==part);else{ignoredBoxes.push({...part});autoBoxes=autoBoxes.filter(p=>p!==part)}
+  finishPick('Kein LEGO-Teil: Markierung entfernt.');
+}
+function finishPick(message){
+  drawManualParts();updateManualInventory();const open=openChecks();
+  statusText.textContent=`${message} ${open.length?`Noch ${open.length} zu prüfen.`:'Alles geprüft.'}`;
+  if(reviewing&&open.length)openPicker(open[0]);else picker.close();
+}
+picker.addEventListener('close',()=>{reviewing=false;pickedPart=null});
+document.querySelector('#pickerRemove').addEventListener('click',removePicked);document.querySelector('#pickerCancel').addEventListener('click',()=>picker.close());
+inventoryList.addEventListener('click',e=>{if(!e.target.closest('#reviewParts'))return;if(galleryIndex!==0){saveGalleryState();galleryIndex=0;showGalleryPhoto()}const open=openChecks();if(open.length){reviewing=true;openPicker(open[0])}});
+// A tap opens the size picker; a drag still pans, marks or erases.
+stage.addEventListener('pointerdown',e=>{tap=photoUrl&&!selectingArea&&!eraserMode&&galleryIndex===0?{x:e.clientX,y:e.clientY}:null},true);
+stage.addEventListener('click',e=>{if(!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)return;tap=null;const part=partAt(getPoint(e));if(part)openPicker(part)});
+function pointInPolygon(point,points){let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j],crosses=(a.y>point.y)!==(b.y>point.y)&&point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x;if(crosses)inside=!inside}return inside}
+function onPointerDown(e){if(!selectingArea)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);dragStart=getPoint(e);dragCurrent=dragStart;drawCurrentSelection()}
+function drawCurrentSelection(){drawManualParts();if(dragStart&&dragCurrent)drawSelection({x:Math.min(dragStart.x,dragCurrent.x),y:Math.min(dragStart.y,dragCurrent.y),w:Math.abs(dragCurrent.x-dragStart.x),h:Math.abs(dragCurrent.y-dragStart.y)},manualMode?'#1688ff':'#ffd54a')}
+canvas.addEventListener('pointerdown',onPointerDown);canvas.addEventListener('pointermove',e=>{if(selectingArea&&dragStart){dragCurrent=getPoint(e);drawCurrentSelection()}});canvas.addEventListener('pointerup',e=>{if(!selectingArea||!dragStart)return;dragCurrent=getPoint(e);const area={x:Math.min(dragStart.x,dragCurrent.x),y:Math.min(dragStart.y,dragCurrent.y),w:Math.abs(dragCurrent.x-dragStart.x),h:Math.abs(dragCurrent.y-dragStart.y)};dragStart=null;dragCurrent=null;if(manualMode){if(area.w<4||area.h<4){drawManualParts();const tapped=area.w<2&&area.h<2&&partAt(area);if(tapped){openPicker(tapped);return}statusText.textContent='Rahmen zu klein. Ziehe einen größeren Rahmen.';return}const check=validateManualArea(area);if(!check.ok){drawManualParts();statusText.textContent=check.reason;return}const fit=check.part,color=fit.color,duplicate=autoBoxes.some(box=>{const ix=Math.max(0,Math.min(box.x+box.w,fit.x+fit.w)-Math.max(box.x,fit.x)),iy=Math.max(0,Math.min(box.y+box.h,fit.y+fit.h)-Math.max(box.y,fit.y));return ix*iy/(fit.w*fit.h)>.45});if(duplicate){drawManualParts();statusText.textContent='Dieses Teil ist bereits grün automatisch erkannt. Markiere ein anderes, noch fehlendes Teil.';return}manualParts.push(fit);measureParts([...autoBoxes,...manualParts]);drawManualParts();updateManualInventory();statusText.textContent=`Teil ${manualParts.length} erkannt (${color}) – blau umrandet. Markiere das nächste fehlende Teil.`;return}if(area.w<12||area.h<12){drawManualParts();statusText.textContent='Der Rahmen war zu klein. Ziehe einen größeren Rahmen um die Teile.';return}selectedArea=area;setSelecting(false);drawManualParts();if(cameraStream&&!photoUrl){captureButton.disabled=false;statusText.textContent='Bereich ausgewählt. Nimm jetzt das Foto auf, um genau diesen Bereich zu analysieren.';return}scanFrozen=true;scanFrame()});
+eraserButton.addEventListener('click',()=>{eraserMode=!eraserMode;eraserButton.classList.toggle('active',eraserMode);eraserButton.setAttribute('aria-pressed',String(eraserMode));eraserButton.textContent=eraserMode?'Radierer: an':'Radierer';if(eraserMode){scanFrozen=true;setSelecting(false);stage.classList.add('erasing');statusText.textContent='Radierer an: Klicke auf ein falsches grünes oder blaues Rechteck.'}else{stage.classList.remove('erasing');setSelecting(manualMode);statusText.textContent=manualMode?'Einzelteil-Auswahl wieder aktiv.':'Radierer aus.'}});
+canvas.addEventListener('click',e=>{if(!eraserMode)return;const p=getPoint(e),manualIdx=manualParts.findIndex(box=>p.x>=box.x-2&&p.x<=box.x+box.w+2&&p.y>=box.y-2&&p.y<=box.y+box.h+2);if(manualIdx>=0){manualParts.splice(manualIdx,1);drawManualParts();updateManualInventory();statusText.textContent='Blaues Kästchen entfernt und Zähler angepasst.';return}const autoIdx=autoBoxes.findIndex(box=>box.points?pointInPolygon(p,box.points):(p.x>=box.x-2&&p.x<=box.x+box.w+2&&p.y>=box.y-2&&p.y<=box.y+box.h+2));if(autoIdx<0){statusText.textContent='Kein Kästchen an dieser Stelle. Klicke direkt auf die blaue oder grüne Umrandung.';return}const removed=autoBoxes[autoIdx];ignoredBoxes.push({...removed});autoBoxes.splice(autoIdx,1);drawManualParts();updateManualInventory();statusText.textContent='Grünes Kästchen entfernt. Es bleibt für diesen Scan ausgeblendet.'});
+markButton.addEventListener('click',()=>{manualMode=false;ignoredBoxes=[];selectedArea=null;if(cameraStream&&!photoUrl)captureButton.disabled=true;ctx.clearRect(0,0,W,H);setSelecting(true);statusText.textContent='Ziehe einen Rahmen um den Bereich, der analysiert werden soll.'});manualButton.addEventListener('click',()=>{manualMode=true;scanFrozen=true;setSelecting(true);drawManualParts();statusText.textContent='Ziehe je einen blauen Rahmen direkt um ein Teil. Erkannte Teile bleiben grün.'});undoButton.addEventListener('click',()=>{let message;if(manualParts.length){manualParts.pop();message='Letzte blaue Markierung entfernt.'}else if(autoBoxes.length){const removed=autoBoxes.pop();ignoredBoxes.push({...removed});message='Letzter grüner Treffer entfernt.'}else message='Es gibt kein Teil mehr zum Zurücknehmen.';drawManualParts();updateManualInventory();statusText.textContent=message});resetPartsButton.addEventListener('click',()=>{manualParts=[];autoBoxes=[];ignoredBoxes=[];corrections=[];drawManualParts();updateManualInventory();statusText.textContent='Teileliste und alle Markierungen wurden geleert.'});
+function disableCamera(){clearInterval(scanTimer);if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}camera.srcObject=null;stage.classList.remove('camera-on','live','erasing');captureButton.style.display='none';captureButton.disabled=false;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=null;if(sidePhotoUrl)URL.revokeObjectURL(sidePhotoUrl);sidePhotoUrl=null;for(const url of extraPhotoUrls)URL.revokeObjectURL(url);extraPhotoUrls=[];galleryIndex=0;galleryNav.hidden=true;photo.removeAttribute('src');sidePhoto.removeAttribute('src');stage.classList.remove('side-view');chooseSidePhoto.textContent='Foto 2 – quer auswählen';chooseSidePhoto.style.display='inline-block';topViewButton.style.display='none';sideViewButton.style.display='none';ctx.clearRect(0,0,canvas.width,canvas.height);selectedArea=null;manualParts=[];autoBoxes=[];ignoredBoxes=[];manualMode=false;eraserMode=false;scanFrozen=false;eraserButton.classList.remove('active');eraserButton.setAttribute('aria-pressed','false');eraserButton.textContent='Radierer';setSelecting(false);start.textContent='Kamera öffnen';start.style.display='inline-block';zoomControl.classList.remove('visible');contrastControl.classList.remove('visible');markButton.style.display='none';manualButton.style.display='none';eraserButton.style.display='none';undoButton.style.display='none';resetPartsButton.style.display='none';updateManualInventory();statusText.textContent='Noch kein Foto ausgewählt.';statusText.classList.remove('error')}
+async function openCamera(){if(!navigator.mediaDevices?.getUserMedia){statusText.textContent='Kamera ist hier nicht verfügbar. Öffne die Seite über HTTPS oder localhost.';statusText.classList.add('error');return}start.disabled=true;statusText.classList.remove('error');statusText.textContent='Warte auf die Kamera-Freigabe …';try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:4032},height:{ideal:3024}},audio:false});camera.srcObject=cameraStream;await camera.play();if(photoUrl){URL.revokeObjectURL(photoUrl);photoUrl=null}photo.removeAttribute('src');selectedArea=null;manualParts=[];autoBoxes=[];ignoredBoxes=[];canvas.width=W*4;canvas.height=H*4;ctx.setTransform(4,0,0,4,0,0);ctx.clearRect(0,0,W,H);updateManualInventory();markButton.style.display='inline-block';markButton.textContent='Bereich markieren';manualButton.style.display='none';eraserButton.style.display='none';undoButton.style.display='none';resetPartsButton.style.display='none';zoomLevel=Number(zoomInput.value);contrastLevel=Number(contrastInput.value);stage.style.setProperty('--zoom',zoomLevel);camera.style.filter=`contrast(${contrastLevel}%)`;zoomControl.classList.add('visible');contrastControl.classList.add('visible');stage.classList.add('live','camera-on');captureButton.style.display='inline-block';captureButton.disabled=true;start.textContent='Zurück';setSelecting(true);statusText.textContent='Ziehe zuerst einen Rahmen um die LEGO-Teile. Danach kannst du das Foto aufnehmen.'}catch(error){statusText.textContent=error.name==='NotAllowedError'?'Kamerazugriff abgelehnt. Erlaube die Kamera in den Browser-Einstellungen.':'Kamera konnte nicht gestartet werden. Du kannst alternativ ein Foto aus Dateien wählen.';statusText.classList.add('error')}finally{start.disabled=false}}
+function takePhoto(){if(!camera.videoWidth)return;if(!selectedArea){statusText.textContent='Wähle zuerst den Bereich aus, der analysiert werden soll.';return}const shot=document.createElement('canvas');shot.width=camera.videoWidth;shot.height=camera.videoHeight;shot.getContext('2d').drawImage(camera,0,0);shot.toBlob(blob=>{if(!blob){statusText.textContent='Das Foto konnte nicht aufgenommen werden.';return}showPhoto(new File([blob],`lego-foto-${Date.now()}.jpg`,{type:'image/jpeg'}))},'image/jpeg',.95)}
+stage.addEventListener('pointerdown',e=>{if(!photoUrl||selectingArea||eraserMode||zoomLevel<=1)return;panStart={x:e.clientX-panX,y:e.clientY-panY};stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing'});stage.addEventListener('pointermove',e=>{if(!panStart)return;panX=e.clientX-panStart.x;panY=e.clientY-panStart.y;stage.style.setProperty('--pan-x',`${panX}px`);stage.style.setProperty('--pan-y',`${panY}px`)});stage.addEventListener('pointerup',()=>{panStart=null;stage.style.cursor=''});photoInput.addEventListener('change',()=>{const file=photoInput.files?.[0];if(file)showPhoto(file);photoInput.value=''});chooseSidePhoto.addEventListener('click',()=>sidePhotoInput.click());sidePhotoInput.addEventListener('change',()=>{const file=sidePhotoInput.files?.[0];if(!file)return;if(sidePhotoUrl)URL.revokeObjectURL(sidePhotoUrl);sidePhotoUrl=URL.createObjectURL(file);saveGalleryState();galleryIndex=1;viewStates[1]=null;showGalleryPhoto();sidePhotoInput.value=''});function saveGalleryState(){if(galleryIndex===0||activeScanImage().naturalWidth)viewStates[galleryIndex]={selectedArea:selectedArea?{...selectedArea}:null,autoBoxes:autoBoxes.map(x=>({...x})),ignoredBoxes:ignoredBoxes.map(x=>({...x})),manualParts:manualParts.map(x=>({...x})),corrections:[...corrections]}}function restoreGalleryState(){const v=viewStates[galleryIndex];selectedArea=v?.selectedArea?{...v.selectedArea}:null;autoBoxes=v?.autoBoxes?[...v.autoBoxes]:[];ignoredBoxes=v?.ignoredBoxes?[...v.ignoredBoxes]:[];manualParts=v?.manualParts?[...v.manualParts]:[];corrections=v?.corrections?[...v.corrections]:[];manualMode=false;eraserMode=false;stage.classList.remove('erasing');drawManualParts();if(galleryIndex===0){manualButton.style.display='inline-block';eraserButton.style.display='inline-block';updateManualInventory();statusText.textContent='Draufsicht: Farbe und Noppen werden aus diesem Foto ausgewertet.'}else{manualButton.style.display='none';eraserButton.style.display='none';statusText.textContent=selectedArea?'Seitenfoto: grüne Treffer zeigen erkannte Bereiche in dieser Ansicht.':'Seitenfoto: Markiere zuerst den Bereich mit den Teilen.'}}function showGalleryPhoto(){const count=1+(sidePhotoUrl?1:0)+extraPhotoUrls.length;if(galleryIndex===0){stage.classList.remove('side-view');restoreGalleryState();topViewButton.classList.add('active-view');sideViewButton.classList.remove('active-view')}else{const src=sidePhotoUrl?(galleryIndex===1?sidePhotoUrl:extraPhotoUrls[galleryIndex-2]):extraPhotoUrls[galleryIndex-1];if(src){sidePhoto.onload=()=>restoreGalleryState();sidePhoto.src=src;stage.classList.add('side-view')}sideViewButton.classList.add('active-view');topViewButton.classList.remove('active-view')}galleryCount.textContent=`Foto ${galleryIndex+1} von ${count}`;galleryNav.hidden=count<2;statusText.textContent=galleryIndex===0?'Draufsicht: Farbe und Noppen werden aus diesem Foto ausgewertet.':'Weitere Ansicht: Prüfe hier die Teile; die Noppenanalyse nutzt Foto 1.'}galleryPrev.addEventListener('click',()=>{saveGalleryState();const count=1+(sidePhotoUrl?1:0)+extraPhotoUrls.length;galleryIndex=(galleryIndex-1+count)%count;showGalleryPhoto()});galleryNext.addEventListener('click',()=>{saveGalleryState();const count=1+(sidePhotoUrl?1:0)+extraPhotoUrls.length;galleryIndex=(galleryIndex+1)%count;showGalleryPhoto()});addMorePhotos.addEventListener('click',()=>morePhotoInput.click());morePhotoInput.addEventListener('change',()=>{for(const file of morePhotoInput.files||[])extraPhotoUrls.push(URL.createObjectURL(file));morePhotoInput.value='';saveGalleryState();galleryIndex=1+(sidePhotoUrl?1:0);showGalleryPhoto()});topViewButton.addEventListener('click',()=>{stage.classList.remove('side-view');topViewButton.classList.add('active-view');sideViewButton.classList.remove('active-view');statusText.textContent='Draufsicht: Farbe und Noppen werden aus diesem Foto ausgewertet.'});sideViewButton.addEventListener('click',()=>{if(!sidePhotoUrl)return;stage.classList.add('side-view');sideViewButton.classList.add('active-view');topViewButton.classList.remove('active-view');statusText.textContent='Seitenansicht: Prüfe hier die Höhe der Teile. Die Noppenanalyse nutzt weiterhin die Draufsicht.'});
+start.addEventListener('click',()=>{if(cameraStream||photoUrl)disableCamera();else openCamera()});choosePhoto.addEventListener('click',()=>photoInput.click());captureButton.addEventListener('click',takePhoto);
+zoomInput.addEventListener('input',()=>{zoomLevel=Number(zoomInput.value);stage.style.setProperty('--zoom',zoomLevel);stage.classList.toggle('zoomed',zoomLevel>1);zoomValue.value=`${zoomLevel.toFixed(1).replace('.',',')}×`;zoomValue.textContent=zoomValue.value;if(photoUrl)drawManualParts()});contrastInput.addEventListener('input',()=>{contrastLevel=Number(contrastInput.value);photo.style.filter=`contrast(${contrastLevel}%)`;camera.style.filter=`contrast(${contrastLevel}%)`;contrastValue.value=`${contrastLevel}%`;contrastValue.textContent=contrastValue.value;if(selectedArea&&scanFrozen&&!manualMode&&!eraserMode){clearTimeout(contrastTimer);contrastTimer=setTimeout(scanFrame,200)}});window.addEventListener('pagehide',()=>{if(cameraStream)cameraStream.getTracks().forEach(track=>track.stop());if(photoUrl)URL.revokeObjectURL(photoUrl);if(sidePhotoUrl)URL.revokeObjectURL(sidePhotoUrl);for(const url of extraPhotoUrls)URL.revokeObjectURL(url)});
+</script></body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
