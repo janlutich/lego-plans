@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGO-Scanner V3: Größe und Höhe aus einem Foto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: eine Spalte wie ein Bauplan-Heft; Schritte als nummerierte Bauschritte, Diagramm als Bauanleitung */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --ink:#1d2330; --muted:#5a6475; --line:#d9dee7;
+  --red:#d01012; --yellow:#f5c400; --blue:#0b5cad; --green:#1f7a3a;
+  --red-soft:#fde7e7; --blue-soft:#e6f0fb; --yellow-soft:#fff6d1; --green-soft:#e4f4e9;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --paper:#1b2029; --ink:#e9edf3; --muted:#a3adbd; --line:#2e3542;
+  --red:#ff5a5c; --yellow:#ffd84d; --blue:#5aa7ff; --green:#4cc678;
+  --red-soft:#3a1d20; --blue-soft:#17283d; --yellow-soft:#3a3315; --green-soft:#17301f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --paper:#1b2029; --ink:#e9edf3; --muted:#a3adbd; --line:#2e3542;
+  --red:#ff5a5c; --yellow:#ffd84d; --blue:#5aa7ff; --green:#4cc678;
+  --red-soft:#3a1d20; --blue-soft:#17283d; --yellow-soft:#3a3315; --green-soft:#17301f; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.4rem;font-weight:800}
+h2{font-size:1.7rem;font-weight:800;display:flex;align-items:center;gap:12px}
+h3{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.lead{color:var(--muted);font-size:1.1rem;max-width:62ch}
+.part-tag{font-family:var(--display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--yellow);color:#1d2330;padding:2px 10px;border-radius:6px}
+section{display:flex;flex-direction:column;gap:18px}
+.studs{display:inline-grid;grid-template-columns:repeat(4,10px);gap:4px;padding:6px;border-radius:4px;background:var(--red)}
+.studs i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.idea{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.diagram{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+.diagram text{font-family:var(--body);fill:var(--ink)}
+.diagram .small{font-size:12px;fill:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);font-family:var(--display);font-weight:800;font-size:1.1rem;
+  width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue)}
+.steps b{display:block}
+.steps span{color:var(--muted)}
+.studdemo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.studdemo .idea svg{width:100%;max-width:220px;height:auto}
+.probs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.probs li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:grid;gap:4px}
+.probs b{font-family:var(--display);font-weight:600;font-size:1.05rem}
+.probs span{color:var(--muted)}
+.sev{justify-self:start;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 8px;border-radius:999px}
+.sev.big{background:var(--red-soft);color:var(--red)}
+.sev.mid{background:var(--yellow-soft);color:var(--ink)}
+.foot{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:480px){h1{font-size:1.9rem}}
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+thead th{color:var(--muted);font-size:.85rem}
+td.good{font-weight:700;color:var(--green)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+figcaption{color:var(--muted);font-size:.95rem}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.score .idea{gap:2px}
+.score strong{font-family:var(--display);font-size:2.2rem;line-height:1.1}
+.score .old strong{color:var(--red)}.score .new strong{color:var(--green)}
+.score span{color:var(--muted)}
+a{color:var(--blue)}
+.stack{display:flex;flex-direction:column;gap:18px}
+.walls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.walls svg{width:100%;height:auto}
+@media(max-width:560px){.walls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <div class="studs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>LEGO-Scanner V3: Größe und Höhe aus einem Foto</h1>
+    <p class="lead">Version 3 erkennt zusätzlich, ob ein Teil eine flache Platte oder ein hoher Stein ist. Dafür reicht ein einziges, schräg aufgenommenes Foto. Das zweite Foto gibt es nicht mehr.</p>
+    <p><a href="../lego-plans-kamera.html">Version 1 öffnen</a> · <a href="../lego-plans-kamera-v2.html">Version 2 öffnen</a> · <a href="../lego-plans-kamera-v3.html">Version 3 öffnen</a><br><a href="so-funktioniert-der-lego-scanner.html">Erklärung zu Version 1</a> · <a href="so-funktioniert-der-lego-scanner-v2.html">Erklärung zu Version 2</a></p>
+  </header>
+
+  <section>
+    <h2><span class="part-tag">Teil 1</span> Der Vergleich</h2>
+    <div class="score">
+      <div class="idea old"><b>Version 2</b><strong>24 von 40</strong><span>Größe richtig. Die Höhe kennt sie nicht.</span></div>
+      <div class="idea new"><b>Version 3</b><strong>34 von 40</strong><span>Größe und Höhe richtig</span></div>
+    </div>
+    <p>Das neue Foto (<code>lego_test_3_schraeg.jpeg</code>) zeigt 40 Teile, etwa 40° schräg aufgenommen. Beide Versionen haben das ganze Foto bekommen, ohne Korrektur von Hand.</p>
+    <div class="stack">
+      <figure><img src="bilder-v3/v2-schraeg.jpg" width="1200" height="450" alt="Ergebnis von Version 2: 31 Teile gefunden, Schilder nur mit Größe"><figcaption><b>Version 2:</b> findet 31 Teile. 24 Größen stimmen, 3 falsche sind trotzdem grün.</figcaption></figure>
+      <figure><img src="bilder-v3/v3-schraeg.jpg" width="1200" height="450" alt="Ergebnis von Version 3: 36 Teile gefunden, Schilder mit Größe und Höhe"><figcaption><b>Version 3:</b> findet 36 Teile. Der Balken im Schild heißt flach, der Block heißt hoch. Es fehlen nur vier weiße Teile auf dem weißen Tisch.</figcaption></figure>
+    </div>
+    <div class="tablebox"><table>
+      <thead><tr><th>Foto</th><th>Teile</th><th>V2: Größe richtig</th><th>V3: Größe richtig</th><th>V3: Größe und Höhe richtig</th><th>V3: falsch und trotzdem grün</th></tr></thead>
+      <tbody>
+        <tr><td><code>lego_test_3_schraeg</code><br>etwa 40° schräg</td><td>40</td><td>24</td><td class="good">34</td><td class="good">34</td><td>0</td></tr>
+        <tr><td><code>lego_test_2_quer</code><br>etwa 54° schräg</td><td>27</td><td>23</td><td class="good">25</td><td class="good">25</td><td>0</td></tr>
+        <tr><td><code>lego_test_2_oben</code><br>etwa 16°, fast von oben</td><td>27</td><td>26</td><td class="good">26</td><td class="good">24</td><td>0</td></tr>
+        <tr><td><code>kamera</code><br>unscharf, 640 × 480</td><td>7 lesbar</td><td>7</td><td>0</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <p>Beim letzten Foto ist Version 3 <b>schlechter</b> als Version 2. Das Foto ist zu unscharf, um die Kameraposition zu berechnen. Die App sagt das und markiert alle Teile orange.</p>
+    <div class="idea">
+      <h3>Wie ehrlich sind diese Zahlen?</h3>
+      <p>Version 3 wurde mit genau diesen Fotos eingestellt. Bei ganz neuen Fotos kann sie schlechter sein. Zur Kontrolle wurden die drei großen Fotos verkleinert, abgedunkelt, aufgehellt, umgefärbt, gespiegelt oder leicht gedreht: In allen 12 Versuchen waren mindestens 33 von 36, 24 von 26 und 24 von 26 gefundenen Teilen ganz richtig, und kein falsches war grün. Schlechter war das zerschnittene Foto: Nur mit der rechten Hälfte stimmten 13 von 19, und vier falsche waren grün.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 2</span> So erkennt Version 3 die Höhe</h2>
+    <div class="walls">
+      <figure><svg viewBox="0 0 180 90" role="img" aria-label="Flache Platte: niedrige Seitenwand"><g fill="#d83b32"><path d="M20 30H132V52H20z" opacity=".85"/><rect x="28" y="31" width="14" height="8" rx="2"/><rect x="56" y="31" width="14" height="8" rx="2"/><rect x="84" y="31" width="14" height="8" rx="2"/><rect x="112" y="31" width="14" height="8" rx="2"/><rect x="28" y="43" width="14" height="8" rx="2"/><rect x="56" y="43" width="14" height="8" rx="2"/><rect x="84" y="43" width="14" height="8" rx="2"/><rect x="112" y="43" width="14" height="8" rx="2"/></g><path d="M20 52H132V60H20z" fill="#8f1f19"/></svg><figcaption><b>Platte (flach):</b> 3,2 mm hoch. Von der Seitenwand sieht man nur einen schmalen Streifen.</figcaption></figure>
+      <figure><svg viewBox="0 0 180 90" role="img" aria-label="Hoher Stein: hohe Seitenwand"><g fill="#d83b32"><path d="M20 30H132V52H20z" opacity=".85"/><rect x="28" y="31" width="14" height="8" rx="2"/><rect x="56" y="31" width="14" height="8" rx="2"/><rect x="84" y="31" width="14" height="8" rx="2"/><rect x="112" y="31" width="14" height="8" rx="2"/><rect x="28" y="43" width="14" height="8" rx="2"/><rect x="56" y="43" width="14" height="8" rx="2"/><rect x="84" y="43" width="14" height="8" rx="2"/><rect x="112" y="43" width="14" height="8" rx="2"/></g><path d="M20 52H132V80H20z" fill="#8f1f19"/></svg><figcaption><b>Stein (hoch):</b> 9,6 mm hoch, also dreimal so viel. Die Wand ist deutlich zu sehen.</figcaption></figure>
+    </div>
+    <ol class="steps">
+      <li><div><b>Umriss finden</b><span>Alles, was anders aussieht als der Tisch, ist ein Teil. Schatten haben die gleiche Farbe wie der Tisch, nur dunkler. Sie werden abgeschnitten.</span></div></li>
+      <li><div><b>Kamera berechnen</b><span>Das Programm probiert viele Kamerapositionen aus. Es behält die, bei der alle Teile zusammen am besten zu echten LEGO-Größen passen.</span></div></li>
+      <li><div><b>Steine ausdenken</b><span>Für jedes Teil stellt es sich 15 Größen vor, jede flach und hoch. Das sind 30 Möglichkeiten, jede in vielen Drehungen.</span></div></li>
+      <li><div><b>Vergleichen</b><span>Der ausgedachte Stein, dessen Umriss am besten auf das Foto passt, gewinnt. So kommen Größe und Höhe gleichzeitig heraus.</span></div></li>
+      <li><div><b>Sicher oder nicht?</b><span>Passt eine zweite Möglichkeit fast genauso gut, wird das Teil orange.</span></div></li>
+      <li><div><b>Du hilfst mit</b><span>Tippe ein Teil an, wähle Größe und Höhe und speichere. Danach werden die anderen neu berechnet.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 3</span> Was sich geändert hat</h2>
+    <div class="tablebox"><table>
+      <thead><tr><th></th><th>Version 1</th><th>Version 2</th><th>Version 3</th></tr></thead>
+      <tbody>
+        <tr><td><b>Fotos</b></td><td>Von oben und quer</td><td>Von oben und quer, gezählt wird nur Foto 1</td><td>Ein schräges Foto</td></tr>
+        <tr><td><b>Größe</b></td><td>Gitter ausprobieren</td><td>Länge und Breite messen</td><td>Mit ausgedachten 3D-Steinen vergleichen</td></tr>
+        <tr><td><b>Höhe</b></td><td>Keine</td><td>Keine</td><td>Flach oder hoch</td></tr>
+        <tr><td><b>Schatten</b></td><td>Zählt oft zum Stein</td><td>Stört weniger</td><td>Wird abgeschnitten</td></tr>
+        <tr><td><b>Größenliste</b></td><td>Alles bis 6 × 10</td><td>14 Größen</td><td>15 Größen, neu ist 4 × 6</td></tr>
+        <tr><td><b>Hilfe beim Fotografieren</b></td><td>Text</td><td>Text</td><td>Zeichnung, Hinweis im Kamerabild und Warnung bei falschem Winkel</td></tr>
+        <tr><td><b>Tabelle</b></td><td>Größen vermischt</td><td>Eine Zeile je Größe</td><td>Eigene Spalte für die Höhe</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 4</span> So gelingt das Foto</h2>
+    <ul class="probs">
+      <li><b>Etwa 40° schräg halten</b><span>Noppen und Seitenwände müssen zu sehen sein. 30° bis 45° sind gut.</span></li>
+      <li><b>Abstand lassen</b><span>Kein Stein soll einen anderen berühren oder verdecken.</span></li>
+      <li><b>Das ganze Foto benutzen</b><span>Schneide es vorher nicht zu. Das Programm nimmt an, dass die Bildmitte auch die Mitte der Kamera ist.</span></li>
+      <li><b>Mehrere Steine zusammen fotografieren</b><span>Mit weniger als vier Teilen kann die Kameraposition nicht sicher berechnet werden. Dann bleibt alles orange.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 5</span> Wo es noch hakt</h2>
+    <ul class="probs">
+      <li><span class="sev big">Großes Problem</span><b>Steine, die sich berühren</b><span>Sie werden weiter als ein Teil erkannt.</span></li>
+      <li><span class="sev big">Großes Problem</span><b>Farben sind unverändert</b><span>Es gibt weiter nur 8 Farbnamen. Rosa, Lila und Oliv haben keinen eigenen.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Weiß auf Weiß</b><span>Weiße Teile brauchen einen blauen Rahmen. Im Test wurden damit 3 von 6 richtig gemessen, deshalb sind sie immer orange. Besser ist ein farbiger Untergrund.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Fotos fast von oben</b><span>Man sieht kaum Seitenwände. Die Größe klappt, die Höhe ist öfter unsicher.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Nur flach oder hoch</b><span>Dachsteine, runde Teile, Fliesen und gestapelte Steine kennt das Programm nicht.</span></li>
+    </ul>
+  </section>
+
+  <p class="foot">Stand: 29. Dezember 2026. Version 1: lego-plans-kamera.html, Version 2: lego-plans-kamera-v2.html, Version 3: lego-plans-kamera-v3.html. Die Kamera-Ansicht wurde mit einem künstlichen Kamerabild am Computer getestet, noch nicht mit einem echten Handy.</p>
+</div>
+</body>
+</html>
