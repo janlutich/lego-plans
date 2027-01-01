@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGO-Scanner V4: KI und Messung zusammen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: eine Spalte wie ein Bauplan-Heft; Schritte als nummerierte Bauschritte, Diagramm als Bauanleitung */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --ink:#1d2330; --muted:#5a6475; --line:#d9dee7;
+  --red:#d01012; --yellow:#f5c400; --blue:#0b5cad; --green:#1f7a3a;
+  --red-soft:#fde7e7; --blue-soft:#e6f0fb; --yellow-soft:#fff6d1; --green-soft:#e4f4e9;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --paper:#1b2029; --ink:#e9edf3; --muted:#a3adbd; --line:#2e3542;
+  --red:#ff5a5c; --yellow:#ffd84d; --blue:#5aa7ff; --green:#4cc678;
+  --red-soft:#3a1d20; --blue-soft:#17283d; --yellow-soft:#3a3315; --green-soft:#17301f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --paper:#1b2029; --ink:#e9edf3; --muted:#a3adbd; --line:#2e3542;
+  --red:#ff5a5c; --yellow:#ffd84d; --blue:#5aa7ff; --green:#4cc678;
+  --red-soft:#3a1d20; --blue-soft:#17283d; --yellow-soft:#3a3315; --green-soft:#17301f; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.4rem;font-weight:800}
+h2{font-size:1.7rem;font-weight:800;display:flex;align-items:center;gap:12px}
+h3{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.lead{color:var(--muted);font-size:1.1rem;max-width:62ch}
+.part-tag{font-family:var(--display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--yellow);color:#1d2330;padding:2px 10px;border-radius:6px}
+section{display:flex;flex-direction:column;gap:18px}
+.studs{display:inline-grid;grid-template-columns:repeat(4,10px);gap:4px;padding:6px;border-radius:4px;background:var(--red)}
+.studs i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.idea{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.diagram{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+.diagram text{font-family:var(--body);fill:var(--ink)}
+.diagram .small{font-size:12px;fill:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);font-family:var(--display);font-weight:800;font-size:1.1rem;
+  width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue)}
+.steps b{display:block}
+.steps span{color:var(--muted)}
+.studdemo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.studdemo .idea svg{width:100%;max-width:220px;height:auto}
+.probs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.probs li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:grid;gap:4px}
+.probs b{font-family:var(--display);font-weight:600;font-size:1.05rem}
+.probs span{color:var(--muted)}
+.sev{justify-self:start;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 8px;border-radius:999px}
+.sev.big{background:var(--red-soft);color:var(--red)}
+.sev.mid{background:var(--yellow-soft);color:var(--ink)}
+.foot{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:480px){h1{font-size:1.9rem}}
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+thead th{color:var(--muted);font-size:.85rem}
+td.good{font-weight:700;color:var(--green)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+figcaption{color:var(--muted);font-size:.95rem}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.score .idea{gap:2px}
+.score strong{font-family:var(--display);font-size:2.2rem;line-height:1.1}
+.score .old strong{color:var(--red)}.score .new strong{color:var(--green)}
+.score span{color:var(--muted)}
+a{color:var(--blue)}
+.stack{display:flex;flex-direction:column;gap:18px}
+.walls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.walls svg{width:100%;height:auto}
+@media(max-width:560px){.walls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <div class="studs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>LEGO-Scanner V4: KI und Messung zusammen</h1>
+    <p class="lead">Version 4 fragt zusätzlich eine KI von OpenAI. Die KI findet auch weiße Steine auf weißem Tisch. Die Messung aus Version 3 prüft, ob die KI richtig gezählt hat.</p>
+    <p><a href="../lego-plans-kamera.html">Version 1 öffnen</a> · <a href="../lego-plans-kamera-v2.html">Version 2 öffnen</a> · <a href="../lego-plans-kamera-v3.html">Version 3 öffnen</a> · <a href="../lego-plans-kamera-v4.html">Version 4 öffnen</a><br><a href="so-funktioniert-der-lego-scanner.html">Erklärung zu Version 1</a> · <a href="so-funktioniert-der-lego-scanner-v2.html">Erklärung zu Version 2</a> · <a href="so-funktioniert-der-lego-scanner-v3.html">Erklärung zu Version 3</a></p>
+  </header>
+
+  <section>
+    <h2><span class="part-tag">Teil 1</span> Der Vergleich</h2>
+    <div class="score">
+      <div class="idea old"><b>Version 3</b><strong>34 von 40</strong><span>Größe und Höhe richtig</span></div>
+      <div class="idea new"><b>Version 4</b><strong>40 von 40</strong><span>Größe und Höhe richtig</span></div>
+    </div>
+    <div class="stack">
+      <figure><img src="bilder-v3/v3-schraeg.jpg" width="1200" height="450" alt="Ergebnis von Version 3: 36 Teile gefunden, vier weiße fehlen"><figcaption><b>Version 3:</b> findet 36 Teile. Vier weiße fehlen.</figcaption></figure>
+      <figure><img src="bilder-v4/v4-schraeg.jpg" width="1200" height="450" alt="Ergebnis von Version 4: alle 40 Teile gefunden, 38 grün und 2 orange"><figcaption><b>Version 4:</b> findet alle 40, auch die vier weißen. Nur bei zwei Teilen sind sich KI und Messung nicht einig. Sie sind orange.</figcaption></figure>
+    </div>
+    <p>So viele Teile waren jeweils richtig. Bei Version 1 und 2 zählt nur die Größe, denn die Höhe kennen sie nicht. Das oberste Foto wurde mit Version 1 nicht getestet.</p>
+    <div class="tablebox"><table>
+      <thead><tr><th>Foto</th><th>Teile</th><th>V1: nur Größe</th><th>V2: nur Größe</th><th>V3: Größe und Höhe</th><th>V4: Größe und Höhe</th><th>V4: davon grün</th><th>V4: falsch und trotzdem grün</th></tr></thead>
+      <tbody>
+        <tr><td><code>lego_test_3_schraeg</code></td><td>40</td><td>–</td><td>24</td><td>34</td><td class="good">40</td><td>38</td><td>0</td></tr>
+        <tr><td><code>lego_test_2_quer</code></td><td>27</td><td>4</td><td>23</td><td>25</td><td class="good">27</td><td>26</td><td>0</td></tr>
+        <tr><td><code>lego_test_2_oben</code></td><td>27</td><td>1</td><td>26</td><td>24</td><td class="good">25</td><td>17</td><td>0</td></tr>
+        <tr><td><code>kamera</code><br>unscharf, nur Größe gezählt</td><td>7 lesbar</td><td>0</td><td>7</td><td>0</td><td class="good">7</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <div class="idea">
+      <h3>Wie ehrlich sind diese Zahlen?</h3>
+      <p>Die Zahlen für Version 4 kommen aus einem Durchlauf in der App. Wie viele grün sind, wurde danach mit gespeicherten Antworten neu berechnet, weil wir die Regel für Grün geändert haben. Eine KI antwortet nicht jedes Mal gleich. Beim Ausprobieren vorher waren mit derselben Bildgröße zweimal 92 von 94 Teilen richtig, genau wie hier. Aber: Es sind Fotos, die wir schon kannten. Bei neuen Fotos kann es schlechter sein.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 2</span> So arbeiten KI und Messung zusammen</h2>
+    <ol class="steps">
+      <li><div><b>Messen</b><span>Sobald das Foto da ist, misst die App wie in Version 3. Das passiert auf deinem Gerät und kostet nichts.</span></div></li>
+      <li><div><b>KI fragen</b><span>Erst wenn du auf „Mit KI suchen“ tippst, geht das Foto an OpenAI. Nach etwa 20 Sekunden kommt für jeden Stein ein Rahmen, die Größe, die Höhe und die Farbe zurück.</span></div></li>
+      <li><div><b>Paare bilden</b><span>Die App schaut, welcher KI-Rahmen zu welchem gemessenen Teil gehört. Was nur die KI gefunden hat, kommt dazu, zum Beispiel weiße Steine.</span></div></li>
+      <li><div><b>Entscheiden</b><span>Ist die Messung sicher, zählt die Messung. Sonst zählt die KI.</span></div></li>
+      <li><div><b>Grün oder orange</b><span>Orange heißt: Die beiden widersprechen sich, oder nur die Messung hat etwas gefunden. Tippst du darauf, siehst du, was die KI und was die Messung sagt. Sagen beide das Gleiche oder hat nur die KI das Teil gefunden, ist es grün.</span></div></li>
+    </ol>
+    <div class="idea">
+      <h3>Zwei Ausnahmen</h3>
+      <p>Ist das Foto fast von oben aufgenommen, wird ein Stein nur grün, wenn auch die Messung sicher ist. Dort hält die KI hohe Steine manchmal für flach. Ist das Foto zu unscharf zum Messen, bleiben alle gemessenen Teile orange.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 3</span> Warum diese KI?</h2>
+    <p>Wir haben mehrere ausprobiert. Gezählt sind die drei großen Fotos zusammen, also 94 Teile. Steht dort „bis“, gab es mehrere Durchläufe.</p>
+    <div class="tablebox"><table>
+      <thead><tr><th>KI</th><th>Allein richtig</th><th>Mit Messung richtig</th><th>Zeit pro Foto</th><th>Kosten pro Foto</th></tr></thead>
+      <tbody>
+        <tr><td><b>LFM2.5-VL</b><br>läuft im Browser</td><td>keine Größe richtig</td><td>46</td><td>49 bis 65 s</td><td>nichts</td></tr>
+        <tr><td><b>GPT-6 Luna</b><br>Foto verkleinert</td><td>67</td><td>85</td><td>8 bis 10 s</td><td>0,1 bis 0,2 Cent</td></tr>
+        <tr><td><b>GPT-6 Luna</b><br>denkt so lange wie möglich</td><td>64 bis 74</td><td>86 bis 88</td><td>100 bis 194 s</td><td>1,1 bis 2,3 Cent</td></tr>
+        <tr><td><b>GPT-6 Luna</b><br>sechs Ausschnitte</td><td>83 bis 84</td><td>88 bis 89</td><td>6 s</td><td>0,5 Cent</td></tr>
+        <tr><td><b>GPT-6.1 Terra</b><br>Foto verkleinert</td><td>86</td><td>91</td><td>13 bis 19 s</td><td>1 Cent</td></tr>
+        <tr><td><b>GPT-6.1 Terra</b><br>volle Auflösung, in Version 4</td><td class="good">92</td><td class="good">92</td><td>16 bis 22 s</td><td>2 Cent</td></tr>
+      </tbody>
+    </table></div>
+    <p>Wichtig war die Bildgröße: Je mehr Pixel eine Noppe hat, desto besser zählt Terra.</p>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 4</span> Der Schlüssel und dein Foto</h2>
+    <ul class="probs">
+      <li><b>Jeder braucht einen eigenen Schlüssel</b><span>Man bekommt ihn auf platform.openai.com. Er ist wie ein Passwort und kann Geld kosten. Stelle dort am besten ein kleines Ausgabenlimit ein.</span></li>
+      <li><b>Der Schlüssel steht nicht im Programm</b><span>Du tippst ihn in der App ein. Ohne Häkchen ist er weg, sobald du die Seite schließt. Mit Häkchen merkt ihn sich der Browser auf diesem Gerät. Die App kann nur mit OpenAI sprechen, mit keiner anderen Adresse.</span></li>
+      <li><b>Das ganze Foto wird verschickt</b><span>Auch wenn du einen gelben Bereich markiert hast. Achte darauf, dass keine Menschen oder privaten Dinge zu sehen sind. Der Aufnahmeort wird vorher entfernt. OpenAI speichert Anfragen normalerweise bis zu 30 Tage.</span></li>
+      <li><b>Ohne Schlüssel oder Internet</b><span>Dann arbeitet die App wie Version 3 weiter.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 5</span> Was sich geändert hat</h2>
+    <div class="tablebox"><table>
+      <thead><tr><th></th><th>Version 1</th><th>Version 2</th><th>Version 3</th><th>Version 4</th></tr></thead>
+      <tbody>
+        <tr><td><b>Teile finden</b></td><td>Farbe</td><td>Farbe</td><td>Farbe und Schatten</td><td>Dazu die KI</td></tr>
+        <tr><td><b>Größe</b></td><td>Gitter ausprobieren</td><td>Länge und Breite messen</td><td>Mit 3D-Steinen vergleichen</td><td>3D-Vergleich und KI</td></tr>
+        <tr><td><b>Höhe</b></td><td>Keine</td><td>Keine</td><td>Flach oder hoch</td><td>Flach oder hoch, doppelt geprüft</td></tr>
+        <tr><td><b>Weiße Steine</b></td><td>Von Hand</td><td>Von Hand</td><td>Von Hand</td><td>Findet die KI</td></tr>
+        <tr><td><b>Farben</b></td><td>8 Namen</td><td>8 Namen</td><td>8 Namen</td><td>17 Namen, zum Beispiel Rosa, Lila und Weiß</td></tr>
+        <tr><td><b>Internet</b></td><td>Nicht nötig</td><td>Nicht nötig</td><td>Nicht nötig</td><td>Nur für die KI</td></tr>
+        <tr><td><b>Kosten</b></td><td>Keine</td><td>Keine</td><td>Keine</td><td>Etwa 2 Cent pro KI-Suche</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 6</span> Wo es noch hakt</h2>
+    <ul class="probs">
+      <li><span class="sev mid">Mittel</span><b>Fotos fast von oben</b><span>Zwei hohe Steine hält die KI dort für flach. Sie sind orange. Am besten fotografierst du etwa 40° schräg.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Weiße Steine prüft niemand nach</b><span>Nur die KI sieht sie. Im Test waren sie alle richtig, deshalb sind sie grün. Irrt sich die KI doch, merkt es die App nicht.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Steine, die sich berühren</b><span>Die App kann sie jetzt trennen, wenn die KI zwei Rahmen schickt. Mit einem echten Foto ist das noch nicht getestet.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Nur 15 Größen</b><span>Zählt die KI eine andere Größe, zeigt die App die ähnlichste an und macht den Stein orange.</span></li>
+    </ul>
+  </section>
+
+  <p class="foot">Stand: 1. Januar 2027. Getestet am Computer mit vier Fotos und einem künstlichen Kamerabild, noch nicht mit einem echten Handy.</p>
+</div>
+</body>
+</html>
