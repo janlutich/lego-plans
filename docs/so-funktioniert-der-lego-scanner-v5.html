@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGO-Scanner V5: Bauideen aus deinen Steinen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: eine Spalte wie ein Bauplan-Heft; Schritte als nummerierte Bauschritte, Diagramm als Bauanleitung */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --ink:#1d2330; --muted:#5a6475; --line:#d9dee7;
+  --red:#d01012; --yellow:#f5c400; --blue:#0b5cad; --green:#1f7a3a;
+  --red-soft:#fde7e7; --blue-soft:#e6f0fb; --yellow-soft:#fff6d1; --green-soft:#e4f4e9;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --paper:#1b2029; --ink:#e9edf3; --muted:#a3adbd; --line:#2e3542;
+  --red:#ff5a5c; --yellow:#ffd84d; --blue:#5aa7ff; --green:#4cc678;
+  --red-soft:#3a1d20; --blue-soft:#17283d; --yellow-soft:#3a3315; --green-soft:#17301f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --paper:#1b2029; --ink:#e9edf3; --muted:#a3adbd; --line:#2e3542;
+  --red:#ff5a5c; --yellow:#ffd84d; --blue:#5aa7ff; --green:#4cc678;
+  --red-soft:#3a1d20; --blue-soft:#17283d; --yellow-soft:#3a3315; --green-soft:#17301f; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.4rem;font-weight:800}
+h2{font-size:1.7rem;font-weight:800;display:flex;align-items:center;gap:12px}
+h3{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.lead{color:var(--muted);font-size:1.1rem;max-width:62ch}
+.part-tag{font-family:var(--display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--yellow);color:#1d2330;padding:2px 10px;border-radius:6px}
+section{display:flex;flex-direction:column;gap:18px}
+.studs{display:inline-grid;grid-template-columns:repeat(4,10px);gap:4px;padding:6px;border-radius:4px;background:var(--red)}
+.studs i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.idea{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.diagram{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+.diagram text{font-family:var(--body);fill:var(--ink)}
+.diagram .small{font-size:12px;fill:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);font-family:var(--display);font-weight:800;font-size:1.1rem;
+  width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue)}
+.steps b{display:block}
+.steps span{color:var(--muted)}
+.studdemo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.studdemo .idea svg{width:100%;max-width:220px;height:auto}
+.probs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.probs li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:grid;gap:4px}
+.probs b{font-family:var(--display);font-weight:600;font-size:1.05rem}
+.probs span{color:var(--muted)}
+.sev{justify-self:start;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 8px;border-radius:999px}
+.sev.big{background:var(--red-soft);color:var(--red)}
+.sev.mid{background:var(--yellow-soft);color:var(--ink)}
+.foot{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:480px){h1{font-size:1.9rem}}
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+thead th{color:var(--muted);font-size:.85rem}
+td.good{font-weight:700;color:var(--green)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+figcaption{color:var(--muted);font-size:.95rem}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.score .idea{gap:2px}
+.score strong{font-family:var(--display);font-size:2.2rem;line-height:1.1}
+.score .old strong{color:var(--red)}.score .new strong{color:var(--green)}
+.score span{color:var(--muted)}
+a{color:var(--blue)}
+.stack{display:flex;flex-direction:column;gap:18px}
+.walls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.walls svg{width:100%;height:auto}
+@media(max-width:560px){.walls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <div class="studs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>LEGO-Scanner V5: Bauideen aus deinen Steinen</h1>
+    <p class="lead">Version 5 findet die Steine genau wie Version 4. Neu ist ein Knopf: Die KI denkt sich 3 Modelle aus, die du mit den Steinen auf deinem Foto bauen kannst.</p>
+    <p><a href="../lego-plans-kamera-v4.html">Version 4 öffnen</a> · <a href="../lego-plans-kamera-v5.html">Version 5 öffnen</a><br><a href="so-funktioniert-der-lego-scanner-v4.html">Erklärung zu Version 4</a> · <a href="vorschlag-bauideen.html">Der erste Vorschlag mit acht Modellen</a></p>
+  </header>
+
+  <section>
+    <h2><span class="part-tag">Teil 1</span> So geht es</h2>
+    <ol class="steps">
+      <li><div><b>Foto machen und Teile erfassen</b><span>Wie in Version 4. Prüfe am besten alle orangen Steine.</span></div></li>
+      <li><div><b>Bestandsübersicht öffnen</b><span>Unter der Tabelle steht „Was kann ich bauen?“.</span></div></li>
+      <li><div><b>„3 Bauideen holen“ antippen</b><span>Sofort erscheinen drei Kästchen. Jedes füllt sich, sobald seine Idee fertig ist. An OpenAI geht nur die Teileliste, nicht das Foto.</span></div></li>
+      <li><div><b>Modell aussuchen und bauen</b><span>Du kannst es drehen und Schritt für Schritt nachbauen.</span></div></li>
+      <li><div><b>Mehr Ideen?</b><span>„3 weitere Ideen holen“ fragt die KI noch einmal. Sie erfährt, welche Ideen es schon gibt, und soll ganz andere erfinden. Die alten bleiben stehen.</span></div></li>
+      <li><div><b>Neues Foto, neuer Anfang</b><span>Beim nächsten Foto werden die Ideen gelöscht. Auch wenn du die Seite schließt, sind sie weg.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 2</span> Die App prüft jede Idee</h2>
+    <p>Die KI sagt für jeden Stein genau, wo er hinkommt. Die App rechnet nach und zeigt nur, was wirklich geht:</p>
+    <div class="tablebox"><table>
+      <thead><tr><th>Frage</th><th>Wenn nicht</th></tr></thead>
+      <tbody>
+        <tr><td>Gibt es genug Teile?</td><td>Die App nimmt die gleiche Größe in einer anderen Farbe, wenn noch eine da ist.</td></tr>
+        <tr><td>Steckt kein Stein in einem anderen?</td><td rowspan="4">Die KI bekommt den Fehler genannt und muss die Idee verbessern oder ersetzen, höchstens einmal.</td></tr>
+        <tr><td>Hängt alles zusammen?</td></tr>
+        <tr><td>Kippt das Modell nicht um?</td></tr>
+        <tr><td>Nur bei manchen Themen: Ist es links und rechts gleich?</td></tr>
+      </tbody>
+    </table></div>
+    <p>Die Reihenfolge der Bauschritte rechnet die App selbst aus. Klappt eine Idee auch beim zweiten Mal nicht, steht das in ihrem Kästchen.</p>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 3</span> Der erste echte Versuch</h2>
+    <figure><img src="bilder-v5/v5-erster-versuch.jpg" width="760" height="970" alt="Fünf Ideen der KI: Hund, Häuschen, Boot, Roboter und Baum"><figcaption>Diese fünf Modelle hat GPT-6.1 Terra erfunden, noch mit dem ersten Auftrag. Alle haben die Prüfung bestanden. Kosten: 1,6 Cent.</figcaption></figure>
+    <p>Bauen kann man sie, aber nicht jedes erkennt man sofort. Beim Boot und beim Häuschen liegt ein langer grauer Balken oben. Deshalb haben wir den Auftrag an die KI geändert:</p>
+    <div class="tablebox"><table>
+      <thead><tr><th></th><th>Erster Auftrag</th><th>Neuer Auftrag</th></tr></thead>
+      <tbody>
+        <tr><td>Anzahl</td><td>5 Ideen</td><td>3 Ideen, auf Wunsch 3 weitere</td></tr>
+        <tr><td>Erkennen</td><td>„Klare Form“</td><td>Ein Kind muss es ohne den Namen sofort erkennen</td></tr>
+        <tr><td>Blickrichtung</td><td>Stand nicht drin</td><td>Die KI weiß, von wo man das Modell sieht</td></tr>
+        <tr><td>Merkmale</td><td>Stand nicht drin</td><td>Erst 3 bis 4 typische Merkmale aufschreiben, dann bauen</td></tr>
+        <tr><td>Tipps</td><td>Keine</td><td>Für Tier, Figur, Haus, Baum, Schiff und Flugzeug</td></tr>
+        <tr><td>Nachdenken</td><td>Mittel</td><td>Lang, das dauert und kostet etwas mehr</td></tr>
+        <tr><td>Themen</td><td>Verschiedene, frei gewählt</td><td>Jede Idee hat ein eigenes, siehe Teil 5</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 4</span> Drei Ideen gleichzeitig</h2>
+    <p>Zuerst hat die KI alle Ideen in einer einzigen Anfrage erfunden. Man musste warten, bis alle fertig waren. Jetzt schickt die App drei Anfragen gleichzeitig, für jede Idee eine. So wartet keine Idee auf die andere. Muss eine verbessert werden, hält sie die anderen nicht auf.</p>
+    <p>Unter jeder Idee steht, wie viele Sekunden sie gebraucht hat. Wie viel schneller es mit der echten KI ist, haben wir noch nicht gemessen.</p>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 5</span> Welche Ideen wann kommen</h2>
+    <p>Die Themen stehen fest in der App. Was es genau wird, entscheidet die KI nach deinen Steinen.</p>
+    <div class="tablebox"><table>
+      <thead><tr><th>Klick</th><th>Kästchen 1</th><th>Kästchen 2</th><th>Kästchen 3</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Tier</td><td><b>Pokal</b></td><td>Fahrzeug</td></tr>
+        <tr><td>2</td><td>Figur</td><td>Pflanze</td><td>Gegenstand</td></tr>
+        <tr><td>3</td><td><b>Rakete</b></td><td><b>Weltraum-Monster</b></td><td><b>Schmetterling</b></td></tr>
+        <tr><td>4</td><td>Tier</td><td><b>Krone</b></td><td>Fahrzeug</td></tr>
+        <tr><td>5</td><td>Figur</td><td>Pflanze</td><td>Gegenstand</td></tr>
+        <tr><td>6</td><td><b>Turm</b></td><td><b>Gesicht</b></td><td><b>Herz</b></td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Fett</b> heißt: Das Modell muss links und rechts gleich sein. Die App spiegelt es in der Mitte und vergleicht beide Hälften. Die Farben dürfen verschieden sein, wenn nicht genug gleiche Steine da sind. Vorher gab es das Thema Gebäude. Das haben wir ersetzt, weil die Gebäude nicht gut aussahen.</p>
+  </section>
+
+  <section>
+    <h2><span class="part-tag">Teil 6</span> Was getestet ist und was nicht</h2>
+    <div class="tablebox"><table>
+      <thead><tr><th>Getestet mit nachgestellten KI-Antworten</th><th>Ergebnis</th></tr></thead>
+      <tbody>
+        <tr><td>Einzelne Ideen sind kaputt</td><td class="good">Erkannt und ersetzt</td></tr>
+        <tr><td>Alle Ideen sind kaputt</td><td class="good">Keine wird gezeigt</td></tr>
+        <tr><td>Neues Foto, auch während die KI noch arbeitet</td><td class="good">Ideen sind gelöscht</td></tr>
+        <tr><td>Steine nachträglich entfernt</td><td class="good">Unpassende Ideen verschwinden</td></tr>
+        <tr><td>Beim Pokal fehlt ein Henkel</td><td class="good">Erkannt und verbessert</td></tr>
+        <tr><td>Drei Anfragen gleichzeitig</td><td class="good">Jedes Kästchen füllt sich einzeln</td></tr>
+        <tr><td>Weitere Ideen holen</td><td class="good">Neue kommen dazu, alte bleiben</td></tr>
+        <tr><td>Falscher Schlüssel, Abbrechen</td><td class="good">Meldung stimmt</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="probs">
+      <li><span class="sev big">Wichtig</span><b>Der neue Auftrag ist noch nicht mit der echten KI getestet</b><span>Ob die Modelle jetzt besser zu erkennen sind, zeigt erst der nächste Versuch.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Die App erkennt nicht, ob es schön ist</b><span>Sie prüft nur, ob ein Modell hält. Ob ein Hund wie ein Hund aussieht, musst du entscheiden.</span></li>
+      <li><span class="sev mid">Mittel</span><b>Noch nichts mit echten Steinen nachgebaut</b><span>Ob ein Modell fest genug hält, zeigt erst das Bauen.</span></li>
+    </ul>
+  </section>
+
+  <p class="foot">Stand: 1. Januar 2027. Getestet am Computer, noch nicht mit einem echten Handy.</p>
+</div>
+</body>
+</html>
